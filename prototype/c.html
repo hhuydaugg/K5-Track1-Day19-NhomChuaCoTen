@@ -103,7 +103,7 @@ function criterionCard(a) {
       : s.skipped
       ? `<p class="muted">Bạn đã bỏ qua gợi ý sửa. <button class="btn" data-act="unskip" data-id="${id}">Xem lại gợi ý</button></p>`
       : `<p><b>AI đề xuất thêm vào bài của bạn.</b> AI chỉ sửa bài khi bạn đồng ý.</p>
-         ${s.preview ? `<blockquote>${a.suggestion}</blockquote>` : ""}
+         ${s.preview ? `<div class="ai-box"><p><b>Gợi ý sửa:</b> ${a.suggestion}</p></div>` : ""}
          <div class="row">
            <button class="btn" data-act="preview" data-id="${id}">${s.preview ? "Ẩn xem trước" : "Xem trước"}</button>
            <button class="btn btn-primary" data-act="apply" data-id="${id}">Áp dụng</button>

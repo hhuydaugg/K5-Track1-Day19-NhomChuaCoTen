@@ -31,9 +31,9 @@
 
 | Chặng | Thời lượng | Ai làm | Việc | Đầu ra |
 | :---- | :---- | :---- | :---- | :---- |
-| 1. Khoá giả thuyết | 15' | Cả nhóm, Huy dẫn | Huy đọc to 3 insight và kết luận ở Day17. Nhóm chọn insight làm điểm tựa và một ẩn số buổi test cần trả lời. Viết Hypothesis Problem đủ 5 thành tố. | README mục 2 |
-| 2. Ba Solution Options | 20' | Cả nhóm, Linh dẫn | Mở Parking Lot Day17 (7 hướng). Chọn A/B/C trên phổ tự trị. Điền Comparison Contract (70% giữ nguyên, 30% khác nhau) và Distance Check. | design sheet |
-| 3. Human–AI Design pass | 30' | Cả nhóm, Tấn dẫn | Mỗi người nói phần option của mình theo 4 trụ cột. Tấn ghép thành Decision Table, cả nhóm soát Gate 3. | Decision Table trong design sheet |
+| 1. Khoá giả thuyết | 15' | Cả nhóm | Huy đọc to 3 insight và kết luận ở Day17. Nhóm chọn insight làm điểm tựa và một ẩn số buổi test cần trả lời. Viết Hypothesis Problem đủ 5 thành tố. | README mục 2 |
+| 2. Ba Solution Options | 20' | Cả nhóm | Mở Parking Lot Day17 (7 hướng). Chọn A/B/C trên phổ tự trị. Điền Comparison Contract (70% giữ nguyên, 30% khác nhau) và Distance Check. | design sheet |
+| 3. Human–AI Design pass | 30' | Cả nhóm | Mỗi người nói phần option của mình theo 4 trụ cột. Tấn ghép thành Decision Table, cả nhóm soát Gate 3. | Decision Table trong design sheet |
 | 4. Build prototype | 80' | Chia theo bảng ở mục 4 | | `prototype/` |
 | 5. Kịch bản test | 15' | Tấn viết, Huy và Linh soát câu dẫn dắt | Viết Context Question, Outcome Task, checklist 7 hành vi và thứ tự luân phiên. | design sheet, mục Kịch bản test |
 | 6. Test và tổng hợp | 60' + 20' | Mỗi người dẫn một phiên. Tấn ghi bảng tổng hợp. | 3 phiên 20 phút (có thể chạy song song). Sau đó cả nhóm đặt 3 phiếu cạnh nhau và chốt **một** Next Change. | 3 file feedback, `group-feedback-synthesis.md` |

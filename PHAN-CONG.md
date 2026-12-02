@@ -65,6 +65,7 @@ prototype/
 * Chỉ dùng HTML/JS thuần, không framework, không gọi API thật (Iron Rule 4).
 * Kết quả AI trong `fixture.js` dùng chung cho cả 3 option. Ba option chỉ khác nhau ở cách đưa kết quả đó ra và ai được quyết định. Đây chính là quy tắc 70/30.
 * Ghi chú cho người điều phối (We expect / Watch for / Do not explain) để trong comment `<!-- -->` ở đầu mỗi file html. Tester sẽ không nhìn thấy.
+* `a.html` đã xong, có thể xem làm mẫu. Câu trả lời của AI ở cả 3 option nên đặt trong khung `.ai-box`, nhãn độ tin cậy dùng `.badge-neutral` (Cao) và `.badge-unsure` (Thấp), highlight đoạn trong bài bằng class `mark` (các class này đều có trong `shared.css`). Như vậy người thử chỉ so sánh cơ chế, không bị phân tâm vì giao diện khác nhau.
 
 **Chạy thử trên máy Huy** bằng venv có sẵn `D:\VinAI\.venv` (Python 3.12). `http.server` có sẵn trong Python nên không cần cài thêm gì. Lệnh này chạy từ thư mục gốc của repo:
 

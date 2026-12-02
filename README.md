@@ -12,10 +12,14 @@ Tài liệu: [Thiết kế 3 option](three-option-design-sheet.md) · [Link prot
 
 ## 2. Hypothesis Problem
 
-Khi …, … gặp khó khi … bởi vì …, dẫn đến ….
+> **Nháp của Huy để đọc ở Chặng 1, nhóm sửa và chốt rồi xoá dòng này.** Dựa trên Insight 1 và 2 của [Insight Summary ngày 17](https://github.com/hhuydaugg/K5-Track1-Day17-NhomChuaCoTen#insight-summary). Insight 3 (sai format nộp bài) để ngoài, vì đó là một problem khác.
 
-* Bằng chứng từ Insight Summary ngày 17: …
-* Ẩn số then chốt buổi test cần trả lời: …
+Khi **vừa làm xong một bài có tính điểm và còn ít thời gian trước hạn nộp** *(Situation)*, **học viên đã hiểu đề nhưng chưa chắc bài mình đạt yêu cầu** *(User)* gặp khó khi **tự biết bài đã đạt từng tiêu chí của rubric hay chưa** *(Job)* bởi vì **họ không hình dung được một bài “đạt” trông thế nào, còn các cách kiểm tra hiện có (hỏi bạn, hỏi AI) không trả lời được câu này đủ sớm** *(Barrier)*, dẫn đến **nộp bài trong trạng thái không chắc chắn, hoặc phát hiện lỗi khi đã quá muộn để sửa, và bị trừ điểm đúng ở chỗ đã nghi ngờ** *(Consequence)*.
+
+* **Bằng chứng từ Insight Summary ngày 17:**
+  * P03: *“Bạn ấy sẽ nói là tầm tạm hoặc cũng được… nhưng mà tại vì bạn ấy cũng chưa làm xong nên là cũng không có chắc.”* P03 bị trừ điểm đúng ở phần ví dụ đã nghi ngờ.
+  * P02: *“Nếu sửa prompt thì mình phải chạy lại file test, mà quá trình đó mất khoảng 40–50 phút. Vì vậy mình quyết định giữ nguyên.”*
+* **Ẩn số then chốt buổi test cần trả lời:** khi biết bài chưa đạt ở đâu, học viên muốn tự đánh giá hay để AI đánh giá? Học viên có kiểm lại căn cứ khi AI nói sai hoặc không chắc không?
 
 ## 3. Three Solution Options
 

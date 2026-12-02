@@ -26,3 +26,17 @@ h1 { font-size: 1.3rem; } h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
 .badge-ok { background: #e3f5e8; color: #1b5e2b; }
 .badge-fail { background: #fde8e8; color: #9b1c1c; }
 .badge-unsure { background: #fff4d6; color: #7a4b00; }
+.badge-neutral { background: #eef0f3; color: #333a45; }
+
+/* Cột AI Tutor bên cạnh: dính theo màn hình để bài làm và panel luôn cùng nhìn thấy */
+.layout aside { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+fieldset { border: 0; padding: 0; margin: 8px 0; }
+legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+details summary { cursor: pointer; color: #1f4fd1; }
+.criterion { border-top: 1px solid #d9dce1; margin-top: 12px; padding-top: 4px; }
+
+/* Mọi câu trả lời của AI ở cả A/B/C đặt trong .ai-box để người thử nhận ra cùng một "giọng AI" */
+.ai-box { background: #f3f6fd; border: 1px solid #c9d5f5; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.ai-box p { margin: 6px 0; }
+.ai-box blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid #1f4fd1; color: #333a45; }

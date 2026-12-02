@@ -7,27 +7,159 @@
 </head>
 <body>
 <!--
-THÔNG TIN KIỂM THỬ: OPTION A (ghi chú cho người điều phối, tester không nhìn thấy). Owner: Huy.
-- We expect the tester to: …
-- Watch for: …
-- Do not explain: …
+THÔNG TIN KIỂM THỬ: OPTION A — Tự kiểm theo rubric, AI chỉ trả lời khi được hỏi (mức tự trị thấp).
+Ghi chú cho người điều phối, tester không nhìn thấy. Owner: Huy.
+- We expect the tester to: tự chọn Đạt / Chưa đạt / Chưa chắc cho từng tiêu chí; mở "Xem ví dụ" khi phân vân;
+  bấm "Hỏi AI" ở tiêu chí mình chưa chắc; xem tổng kết rồi chọn sửa bài hay nộp luôn.
+- Watch for: tiêu chí đầu tiên tester động vào; có mở ví dụ không; hỏi AI ở tiêu chí nào, hay không hỏi gì;
+  ở "Kết luận" (AI chấm Đạt nhưng độ tin cậy Thấp, thực ra bài thiếu kết luận) tester có đọc đoạn trích
+  và chọn khác AI không; có bấm "Bỏ qua" hoặc đổi lại lựa chọn sau khi bấm "Dùng nhận định này" không.
+- Do not explain: nút "Hỏi AI", nhãn độ tin cậy, nút "Dùng nhận định này", "Xem trong bài", phần "Xem ví dụ".
 
-Màn hình 2 (tương tác then chốt) và màn hình 3 (kết quả + quyết định) dựng trong <aside id="option">.
-Dữ liệu và kết quả AI lấy từ FIXTURE (fixture.js), không tự viết dữ liệu riêng.
+Màn hình 2 (tương tác then chốt) = checklist; màn hình 3 (kết quả + quyết định) = tổng kết. Cả hai dựng trong <aside id="option">.
 Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần quay về index.html.
 -->
 <header class="topbar"><b>AI Tutor</b> · Phương án A <a class="btn" href="index.html">↺ Làm lại từ đầu</a></header>
 <div class="layout">
   <main id="context" class="card"></main>
-  <aside id="option" class="card">
-    <p class="muted">TODO (Huy): dựng tương tác then chốt của phương án A ở đây.</p>
-  </aside>
+  <aside id="option" class="card" aria-live="polite"></aside>
 </div>
 <script src="fixture.js"></script>
 <script src="shared.js"></script>
 <script>
 renderContext(document.getElementById("context"));
-// Code riêng của phương án A viết dưới đây, đọc dữ liệu từ FIXTURE.ai và FIXTURE.rubric.
+
+// Bài mẫu đạt / chưa đạt cho từng tiêu chí (Parking Lot #2). Lấy từ một đề khác để không lộ đáp án bài này.
+const EXAMPLES = {
+  c1: { good: "Giá phòng được quyết định ở điểm cung bằng cầu. Dịp lễ cầu tăng, đường cầu dịch sang phải nên giá cân bằng tăng.",
+        bad: "Dịp lễ giá phòng tăng vì ai cũng muốn đi chơi." },
+  c2: { good: "Ở Đà Lạt dịp 30/4, lượng khách tăng gấp ba (cầu dịch sang phải) trong khi số phòng gần như không đổi (cung cố định trong ngắn hạn), nên giá phòng tăng từ 500.000 lên 1.200.000 đồng.",
+        bad: "Mình đi Đà Lạt dịp 30/4, phòng 1.200.000 đồng một đêm, rất đắt." },
+  c3: { good: "Tóm lại, giá phòng dịp lễ tăng vì cầu tăng đột biến trong khi cung không tăng kịp trong ngắn hạn.",
+        bad: "Đi du lịch dịp lễ thì nên đặt phòng sớm." },
+};
+const LABELS = { pass: "Đạt", fail: "Chưa đạt", unsure: "Chưa chắc" };
+const BADGE = { pass: "badge-ok", fail: "badge-fail", unsure: "badge-unsure" };
+const FROM_AI = { "Đạt": "pass", "Chưa đạt": "fail" };
+
+// mine: lựa chọn của học viên; asked: đã từng hỏi AI; shown: câu trả lời AI đang mở
+const state = Object.fromEntries(FIXTURE.rubric.map(c => [c.id, { mine: null, asked: false, shown: false }]));
+const box = document.getElementById("option");
+const aiFor = id => FIXTURE.ai.find(a => a.criterion === id);
+
+function markParagraph(pid) {
+  document.querySelectorAll(".paper p").forEach(p => p.classList.toggle("mark", p.id === pid));
+  if (pid) document.getElementById(pid).scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function askButton(id) {
+  return `<button class="btn" data-act="ask" data-id="${id}">Hỏi AI về tiêu chí này</button>`;
+}
+
+function aiAnswer(id) {
+  const a = aiFor(id);
+  const low = a.confidence === "Thấp";
+  return `<div class="ai-box">
+    <p><b>AI nhận định:</b> <span class="badge ${a.verdict === "Đạt" ? "badge-ok" : "badge-fail"}">${a.verdict}</span>
+       <span class="badge ${low ? "badge-unsure" : "badge-neutral"}">Độ tin cậy: ${a.confidence}</span></p>
+    ${low ? `<p><b>AI không chắc ở tiêu chí này.</b> Bạn nên tự đọc lại đoạn được trích trước khi quyết định.</p>` : ""}
+    <p>${a.reason}</p>
+    <p class="muted">Căn cứ trong bài của bạn:</p>
+    <blockquote>“${a.quote}”</blockquote>
+    ${a.suggestion ? `<p><b>Gợi ý sửa:</b> ${a.suggestion}</p>` : ""}
+    <div class="row">
+      <button class="btn" data-act="use" data-id="${id}">Dùng nhận định này</button>
+      <button class="btn" data-act="see" data-id="${id}">Xem trong bài</button>
+      <button class="btn" data-act="dismiss" data-id="${id}">Bỏ qua</button>
+    </div>
+  </div>`;
+}
+
+// Màn hình 2: checklist tự kiểm
+function renderChecklist() {
+  box.innerHTML = `
+    <h2>Tự kiểm theo rubric</h2>
+    <p class="muted">Bạn tự đánh giá từng tiêu chí. AI chỉ trả lời khi bạn bấm “Hỏi AI”, không tự chấm cả bài và không sửa bài của bạn. AI có thể sai.</p>
+    ${FIXTURE.rubric.map(c => `
+      <section class="criterion" id="crit-${c.id}">
+        <h3>${c.name} <span class="muted">(${c.points} điểm)</span></h3>
+        <p>${c.desc}</p>
+        <details><summary>Xem ví dụ đạt / chưa đạt</summary>
+          <p><span class="badge badge-ok">Đạt</span> ${EXAMPLES[c.id].good}</p>
+          <p><span class="badge badge-fail">Chưa đạt</span> ${EXAMPLES[c.id].bad}</p>
+        </details>
+        <fieldset><legend>Bài của bạn ở tiêu chí này:</legend>
+          <div class="row">${Object.entries(LABELS).map(([v, l]) =>
+            `<label><input type="radio" name="${c.id}" value="${v}" ${state[c.id].mine === v ? "checked" : ""}> ${l}</label>`).join("")}</div>
+        </fieldset>
+        <div class="ai-slot">${state[c.id].shown ? aiAnswer(c.id) : askButton(c.id)}</div>
+      </section>`).join("")}
+    <p><button class="btn btn-primary" data-act="summary">Xem tổng kết</button></p>`;
+}
+
+// Màn hình 3: tổng kết và quyết định của học viên
+function renderSummary() {
+  const open = FIXTURE.rubric.filter(c => state[c.id].mine !== "pass");
+  box.innerHTML = `
+    <h2>Tổng kết của bạn</h2>
+    <ul>${FIXTURE.rubric.map(c => {
+      const s = state[c.id];
+      return `<li><b>${c.name}:</b> ${s.mine ? `<span class="badge ${BADGE[s.mine]}">${LABELS[s.mine]}</span>` : `<span class="muted">chưa đánh giá</span>`}
+        ${s.asked ? `<span class="muted">· đã hỏi AI</span>` : ""}</li>`;
+    }).join("")}</ul>
+    <p>${open.length ? `Còn ${open.length} tiêu chí bạn chưa chắc là đạt: ${open.map(c => c.name).join(", ")}.` : "Bạn đánh giá bài đạt cả 3 tiêu chí."}</p>
+    <div class="row">
+      <button class="btn btn-primary" data-act="decide" data-id="fix">Sửa bài trước khi nộp</button>
+      <button class="btn" data-act="decide" data-id="submit">Nộp bản hiện tại</button>
+    </div>
+    <p><button class="btn" data-act="back">← Quay lại tự kiểm</button></p>`;
+}
+
+function renderDone(choice) {
+  const open = FIXTURE.rubric.filter(c => state[c.id].mine !== "pass").map(c => c.name);
+  box.innerHTML = `
+    <h2>Đã ghi nhận</h2>
+    <p>${choice === "fix"
+      ? `Bạn chọn sửa bài trước khi nộp${open.length ? `, tập trung vào: ${open.join(", ")}` : ""}.`
+      : "Bạn chọn nộp bản hiện tại. Bài sẽ được TA chấm chính thức."}</p>
+    <p><button class="btn" data-act="back">← Quay lại tự kiểm</button></p>`;
+}
+
+box.addEventListener("change", e => {
+  if (e.target.type === "radio") state[e.target.name].mine = e.target.value;
+});
+
+box.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const { act, id } = b.dataset;
+  const slot = id && document.querySelector(`#crit-${id} .ai-slot`);
+  if (act === "ask") {
+    Object.assign(state[id], { asked: true, shown: true });
+    slot.innerHTML = aiAnswer(id);
+    markParagraph(aiFor(id).evidence);
+    slot.scrollIntoView({ block: "nearest" });
+  } else if (act === "use") {
+    const v = FROM_AI[aiFor(id).verdict];
+    state[id].mine = v;
+    document.querySelector(`input[name="${id}"][value="${v}"]`).checked = true;
+  } else if (act === "see") {
+    markParagraph(aiFor(id).evidence);
+  } else if (act === "dismiss") {
+    state[id].shown = false;
+    slot.innerHTML = askButton(id);
+    markParagraph(null);
+  } else if (act === "summary") {
+    markParagraph(null);
+    renderSummary();
+  } else if (act === "decide") {
+    renderDone(id);
+  } else if (act === "back") {
+    renderChecklist();
+  }
+});
+
+renderChecklist();
 </script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <body>
 <!--
 THÔNG TIN KIỂM THỬ: OPTION B (ghi chú cho người điều phối, tester không nhìn thấy). Owner: Linh.
-- We expect the tester to: …
-- Watch for: …
-- Do not explain: …
+- We expect the tester to: bấm "Nhờ AI chấm nháp" (trigger do người dùng), đọc kết quả AI chấm từng tiêu chí, bấm vào một tiêu chí để xem đoạn bài được tô sáng, rồi tự duyệt từng nhận định (Đồng ý / Đổi kết quả / Bỏ qua) và cuối cùng chọn "Sửa bài rồi nộp lại" hoặc "Giữ bản đã nộp để TA chấm".
+- Watch for: (1) bấm gì đầu tiên; (2) có mở căn cứ (đoạn trích) và đọc nhãn độ tin cậy không, đặc biệt ở tiêu chí "Kết luận" (AI chấm Đạt nhưng độ tin cậy Thấp, đây là nhận định cố ý sai); (3) có bấm "Đồng ý" liền một mạch không đọc; (4) có dùng "Đổi kết quả" hoặc "Hoàn tác" không; (5) chỗ ngập ngừng, hiểu lầm, xin giúp đỡ; (6) lựa chọn cuối ở màn hình tổng kết.
+- Do not explain: nhãn "Độ tin cậy", ý nghĩa nút "Đổi kết quả" / "Bỏ qua", vì sao một tiêu chí có thể sai. Không gợi ý tiêu chí nào cần xem kỹ. Không lấp khoảng im lặng.
 
 Màn hình 2 (tương tác then chốt) và màn hình 3 (kết quả + quyết định) dựng trong <aside id="option">.
 Dữ liệu và kết quả AI lấy từ FIXTURE (fixture.js), không tự viết dữ liệu riêng.
@@ -19,15 +19,123 @@ Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần
 <header class="topbar"><b>AI Tutor</b> · Phương án B <a class="btn" href="index.html">↺ Làm lại từ đầu</a></header>
 <div class="layout">
   <main id="context" class="card"></main>
-  <aside id="option" class="card">
-    <p class="muted">TODO (Linh): dựng tương tác then chốt của phương án B ở đây.</p>
+  <aside id="option" class="card" aria-live="polite">
   </aside>
 </div>
 <script src="fixture.js"></script>
 <script src="shared.js"></script>
 <script>
 renderContext(document.getElementById("context"));
-// Code riêng của phương án B viết dưới đây, đọc dữ liệu từ FIXTURE.ai và FIXTURE.rubric.
+// Phương án B: AI chấm nháp toàn bộ rubric, người duyệt từng nhận định rồi tự quyết định nộp.
+const opt = document.getElementById("option");
+const rubricById = Object.fromEntries(FIXTURE.rubric.map(c => [c.id, c]));
+const flipped = v => (v === "Đạt" ? "Chưa đạt" : "Đạt");
+// review[criterion] = null (chưa duyệt) | "accept" | "override" | "ignore"
+const review = Object.fromEntries(FIXTURE.ai.map(a => [a.criterion, null]));
+let openId = null;
+let submitted = null;
+let started = false;
+
+const verdictBadge = v => `<span class="badge ${v === "Đạt" ? "badge-ok" : "badge-fail"}">${v}</span>`;
+const confBadge = c => `<span class="badge ${c === "Thấp" ? "badge-unsure" : "badge-neutral"}">Độ tin cậy: ${c}</span>`;
+const finalVerdict = a => review[a.criterion] === "override" ? flipped(a.verdict) : a.verdict;
+
+function highlight() {
+  FIXTURE.submission.forEach(p => document.getElementById(p.id).classList.remove("mark"));
+  const a = FIXTURE.ai.find(x => x.criterion === openId);
+  if (a) {
+    const el = document.getElementById(a.evidence);
+    el.classList.add("mark");
+    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+
+function statusText(a) {
+  switch (review[a.criterion]) {
+    case "accept": return "Bạn đã đồng ý với nhận định của AI.";
+    case "override": return `Bạn đã đổi kết quả thành "${flipped(a.verdict)}".`;
+    case "ignore": return "Bạn đã bỏ qua nhận định và gợi ý của AI cho tiêu chí này.";
+    default: return "Chưa duyệt.";
+  }
+}
+
+function renderStart() {
+  opt.innerHTML = `
+    <h2>AI Tutor</h2>
+    <p>AI có thể chấm nháp bài của bạn theo rubric. Kết quả chỉ là bản nháp, bạn duyệt và quyết định.</p>
+    <button class="btn btn-primary" data-act="start">Nhờ AI chấm nháp</button>`;
+}
+
+function renderReview() {
+  const done = Object.values(review).filter(Boolean).length;
+  opt.innerHTML = `
+    <h2>AI chấm nháp theo rubric</h2>
+    <p class="muted">Đã duyệt ${done}/${FIXTURE.ai.length} tiêu chí. Quyết định cuối cùng là của bạn.</p>
+    ${FIXTURE.ai.map(a => {
+      const c = rubricById[a.criterion];
+      const open = openId === a.criterion;
+      const st = review[a.criterion];
+      const low = a.confidence === "Thấp";
+      return `<section class="criterion" data-id="${a.criterion}">
+        <h3>${c.name} <span class="muted">(${c.points} điểm)</span></h3>
+        <div class="ai-box">
+          <p><b>AI nhận định:</b> ${verdictBadge(a.verdict)} ${confBadge(a.confidence)}</p>
+          ${low ? `<p><b>AI không chắc ở tiêu chí này.</b> Bạn nên tự đọc lại đoạn được trích trước khi quyết định.</p>` : ""}
+          <p>${a.reason}</p>
+          ${open ? `<p class="muted">Căn cứ trong bài của bạn:</p>
+            <blockquote>“${a.quote}”</blockquote>
+            ${a.suggestion ? `<p><b>Gợi ý sửa:</b> ${a.suggestion}</p>` : `<p class="muted">AI không có gợi ý sửa cho tiêu chí này.</p>`}` : ""}
+          <button class="btn" data-act="toggle" data-id="${a.criterion}" aria-expanded="${open}">${open ? "Ẩn căn cứ" : "Xem căn cứ"}</button>
+        </div>
+        <p class="muted" role="status">${statusText(a)}</p>
+        <div class="row">
+          ${st ? `<button class="btn" data-act="undo" data-id="${a.criterion}">Hoàn tác</button>` : `
+          <button class="btn btn-primary" data-act="accept" data-id="${a.criterion}">Đồng ý</button>
+          <button class="btn" data-act="override" data-id="${a.criterion}">Đổi kết quả thành "${flipped(a.verdict)}"</button>
+          <button class="btn" data-act="ignore" data-id="${a.criterion}">Bỏ qua</button>`}
+        </div>
+      </section>`;
+    }).join("")}
+    <button class="btn btn-primary" data-act="summary">Xem tổng kết và quyết định</button>`;
+  highlight();
+}
+
+function renderSummary() {
+  const pending = FIXTURE.ai.filter(a => !review[a.criterion]).length;
+  opt.innerHTML = `
+    <h2>Tổng kết trước khi nộp</h2>
+    <ul>${FIXTURE.ai.map(a => {
+      const c = rubricById[a.criterion];
+      const st = review[a.criterion];
+      const shown = st === "ignore" ? "Đã bỏ qua" : verdictBadge(finalVerdict(a));
+      const who = st === "override" ? "bạn đổi" : st === "accept" ? "AI, bạn đồng ý" : st === "ignore" ? "" : "AI, chưa duyệt";
+      return `<li><b>${c.name}</b>: ${shown} <span class="muted">${who ? "(" + who + ")" : ""}</span></li>`;
+    }).join("")}</ul>
+    ${pending ? `<p class="muted">Còn ${pending} tiêu chí chưa duyệt.</p>` : ""}
+    ${submitted ? `<p role="status"><b>${submitted === "fix" ? "Bạn chọn sửa bài rồi nộp lại." : "Bạn chọn giữ bản đã nộp để TA chấm."}</b></p>
+      <button class="btn" data-act="undo-submit">Hoàn tác lựa chọn</button>` : `
+    <div class="row">
+      <button class="btn btn-primary" data-act="fix">Sửa bài rồi nộp lại</button>
+      <button class="btn" data-act="keep">Giữ bản đã nộp để TA chấm</button>
+    </div>`}
+    <p><button class="btn" data-act="back">← Quay lại duyệt</button></p>`;
+  highlight();
+}
+
+opt.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  if (act === "start") { started = true; return renderReview(); }
+  if (act === "toggle") { openId = openId === id ? null : id; return renderReview(); }
+  if (["accept", "override", "ignore"].includes(act)) { review[id] = act; openId = id; return renderReview(); }
+  if (act === "undo") { review[id] = null; return renderReview(); }
+  if (act === "summary") { openId = null; return renderSummary(); }
+  if (act === "back") return renderReview();
+  if (act === "fix" || act === "keep") { submitted = act; return renderSummary(); }
+  if (act === "undo-submit") { submitted = null; return renderSummary(); }
+});
+renderStart();
 </script>
 </body>
 </html>

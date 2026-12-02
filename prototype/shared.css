@@ -1,42 +1,123 @@
-/* Bộ giao diện dùng chung cho cả 3 option. Không option nào được tự đổi màu/phông riêng (Gate 4). Owner: Huy. */
+/* Giao diện chung cho cả A/B/C. Owner: Huy. Không option nào tự đổi màu/phông riêng (Gate 4).
+   Ý tưởng "bàn học": bài làm là tờ giấy thi có lề hồng; căn cứ AI trích ra được tô như bút dạ quang;
+   nút bấm và giọng AI màu mực bút bi xanh; "Chưa đạt" màu bút đỏ chấm bài.
+   Quy ước màu: vàng dạ quang CHỈ dùng cho căn cứ trong bài (và ô chữ cái ở trang đầu). */
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap");
+
+:root {
+  --ink: #2338C8;        /* mực bút bi xanh */
+  --ink-dark: #18289A;
+  --ink-wash: #EEF2FF;
+  --text: #1B1F3B;
+  --muted: #545C7A;
+  --line: #D5DCF0;
+  --bg: #DCE5FF;
+  --paper-line: #C3D3FF;
+  --margin: #FF8FA8;     /* lề hồng giấy thi */
+  --hl: rgba(255, 222, 60, .72);  /* bút dạ quang */
+  --hl-edge: #F2C200;
+  --ok-bg: #CDF5DF;   --ok: #05603A;
+  --fail-bg: #FFE1E5; --fail: #B3122B;   /* bút đỏ */
+  --warn-bg: #FFE6C2; --warn: #8A4500;
+  --focus: #E8337A;      /* bút dạ quang hồng cho viền focus */
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; background: #f4f5f7; }
-h1, h2, h3 { line-height: 1.25; margin: 1em 0 .4em; }
-h1 { font-size: 1.3rem; } h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
+body { margin: 0; font: 16px/1.6 "Be Vietnam Pro", system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+h1, h2, h3 { line-height: 1.3; margin: 1.1em 0 .45em; font-weight: 700; }
+h1 { font-size: 1.45rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.02rem; }
+.muted { color: var(--muted); font-size: .92rem; }
 
-.topbar { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #d9dce1; }
-.topbar .btn { margin-left: auto; }
-.wrap { max-width: 860px; margin: 20px auto; padding: 0 20px; }
-.layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; max-width: 1240px; margin: 20px auto; padding: 0 20px; align-items: start; }
-.card { background: #fff; border: 1px solid #d9dce1; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+/* Thanh trên cùng */
+.topbar { display: flex; align-items: center; gap: 10px; padding: 12px 24px; background: var(--ink); color: #DCE3FF; }
+.topbar b { color: #fff; font-size: 1.1rem; font-weight: 800; letter-spacing: -.01em; }
+.topbar .btn { margin-left: auto; background: #fff; border-color: #fff; color: var(--ink); }
+.topbar .btn:hover { background: var(--ink-wash); }
+.topbar .btn:focus-visible { outline-color: #fff; }  /* hồng trên nền mực chỉ 2.1:1 */
+
+/* Bố cục: bài làm bên trái, cột AI Tutor bên phải dính theo màn hình */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; max-width: 1280px; margin: 24px auto; padding: 0 24px; align-items: start; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 16px; }
 .card > :first-child { margin-top: 0; }
-.muted { color: #555b66; font-size: .9rem; }
-.paper p { padding: 6px 8px; border-radius: 6px; }
-.mark { background: #fff4d6; outline: 2px solid #e0a800; }
+.layout aside { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; border-top: 5px solid var(--ink); }
 
-.btn { display: inline-block; padding: 8px 14px; border: 1px solid #b8bdc6; border-radius: 8px; background: #fff; color: #1a1a1a; font: inherit; text-decoration: none; cursor: pointer; }
-.btn:hover { background: #eef0f3; }
-.btn-primary { background: #1f4fd1; border-color: #1f4fd1; color: #fff; }
-.btn-primary:hover { background: #173da6; }
-.btn:focus-visible { outline: 3px solid #1f4fd1; outline-offset: 2px; }
-.options { display: flex; gap: 12px; flex-wrap: wrap; }
+/* Đề bài và rubric (do shared.js dựng) */
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: .92rem; }
+.deadline { background: var(--warn-bg); color: var(--warn); font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.prompt { font-size: 1.05rem; max-width: 68ch; }
+.rubric { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.rubric li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+.pts { width: 42px; height: 42px; border: 2px solid var(--ink); border-radius: 50%; display: grid; place-items: center; color: var(--ink); font-weight: 800; }
 
-/* Nhãn kết quả và độ tin cậy, dùng chung cho cả A/B/C */
-.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
-.badge-ok { background: #e3f5e8; color: #1b5e2b; }
-.badge-fail { background: #fde8e8; color: #9b1c1c; }
-.badge-unsure { background: #fff4d6; color: #7a4b00; }
-.badge-neutral { background: #eef0f3; color: #333a45; }
+/* Bài làm: tờ giấy thi kẻ dòng có lề hồng; dòng kẻ khớp line-height 30px */
+.paper {
+  font: 17px/30px "Literata", Georgia, serif;
+  padding: 30px 24px 0 66px;
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, transparent 47px, var(--margin) 47px 49px, transparent 49px),
+    repeating-linear-gradient(180deg, transparent 0 29px, var(--paper-line) 29px 30px);
+  border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 14px 28px -18px rgba(35, 56, 200, .45);
+  max-width: 76ch;
+}
+.paper p {
+  margin: 0 -6px 30px; padding: 0 6px; border-radius: 3px;
+  background-image: linear-gradient(var(--hl), var(--hl)); background-repeat: no-repeat; background-size: 0% 100%;
+  transition: background-size .5s ease-out;
+}
+/* Căn cứ AI trích ra: vệt bút dạ quang quét qua đoạn văn */
+.paper p.mark { background-size: 100% 100%; box-shadow: -4px 0 0 var(--hl-edge); }
 
-/* Cột AI Tutor bên cạnh: dính theo màn hình để bài làm và panel luôn cùng nhìn thấy */
-.layout aside { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+/* Nút */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px;
+  border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink);
+  font: inherit; font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer; transition: background-color .15s;
+}
+.btn:hover { background: var(--ink-wash); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover { background: var(--ink-dark); }
+.btn:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-fieldset { border: 0; padding: 0; margin: 8px 0; }
-legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
-details summary { cursor: pointer; color: #1f4fd1; }
-.criterion { border-top: 1px solid #d9dce1; margin-top: 12px; padding-top: 4px; }
 
-/* Mọi câu trả lời của AI ở cả A/B/C đặt trong .ai-box để người thử nhận ra cùng một "giọng AI" */
-.ai-box { background: #f3f6fd; border: 1px solid #c9d5f5; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+/* Nhãn kết quả và độ tin cậy: có ký hiệu để không chỉ dựa vào màu */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: .86rem; font-weight: 700; white-space: nowrap; }
+.badge-ok { background: var(--ok-bg); color: var(--ok); }
+.badge-fail { background: var(--fail-bg); color: var(--fail); }
+.badge-unsure { background: var(--warn-bg); color: var(--warn); }
+.badge-neutral { background: #D5DDFF; color: var(--ink-dark); }
+.badge-ok::before { content: "✓" / ""; }
+.badge-fail::before { content: "✗" / ""; }
+.badge-unsure::before { content: "?" / ""; }
+
+/* Panel AI Tutor */
+.criterion { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 6px; }
+aside > .btn { margin-top: 16px; }
+details summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+details[open] summary { margin-bottom: 4px; }
+fieldset { border: 0; padding: 0; margin: 10px 0; }
+legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+fieldset label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; }
+fieldset label:has(input:checked) { border-color: var(--ink); background: var(--ink-wash); color: var(--ink-dark); font-weight: 600; }
+input[type="radio"] { accent-color: var(--ink); margin: 0; }
+
+/* Mọi câu trả lời của AI ở cả A/B/C nằm trong .ai-box: cùng một "giọng AI" màu mực */
+.ai-box { background: var(--ink-wash); border: 1px solid #C8D2FA; border-left: 4px solid var(--ink); border-radius: 4px 10px 10px 4px; padding: 10px 14px; margin: 10px 0; }
 .ai-box p { margin: 6px 0; }
-.ai-box blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid #1f4fd1; color: #333a45; }
+/* Câu trích trông giống đoạn được tô trong bài, để mắt nối được hai chỗ */
+.ai-box blockquote { margin: 8px 0; padding: 4px 10px; font-family: "Literata", Georgia, serif; background: var(--hl); border-left: 3px solid var(--hl-edge); border-radius: 3px; }
+
+/* Trang đầu: danh sách phương án */
+.option-list { display: grid; gap: 12px; margin-top: 18px; }
+.option-list .btn { justify-content: flex-start; min-height: 58px; font-size: 1.05rem; }
+.letter { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: #FFDE3C; color: var(--text); font-weight: 800; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .layout aside { position: static; max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper p, .btn { transition: none; }
+}

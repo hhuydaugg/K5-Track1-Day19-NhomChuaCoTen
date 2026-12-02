@@ -2,23 +2,25 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Tutor · Kiểm tra bài trước khi nộp</title>
 <link rel="stylesheet" href="shared.css">
 </head>
 <body>
-<!-- Màn hình 1: bối cảnh chung cho cả A/B/C. Owner: Huy. Không đặt nội dung riêng của option nào ở đây. -->
-<header class="topbar"><b>AI Tutor</b> · Kiểm tra bài trước khi nộp</header>
-<div class="wrap">
-  <section class="card">
+<!-- Màn hình 1: bối cảnh chung cho cả A/B/C. Owner: Huy. Không đặt nội dung riêng của option nào ở đây.
+     Nhiệm vụ và 3 nút nằm ở cột phải để tester thấy ngay điểm bắt đầu, không phải cuộn qua bài luận. -->
+<header class="topbar"><b>AI Tutor</b> Kiểm tra bài trước khi nộp</header>
+<div class="layout">
+  <main id="context" class="card"></main>
+  <aside class="card">
     <h1>Nhiệm vụ</h1>
     <p id="task"></p>
-  </section>
-  <main id="context" class="card"></main>
-  <nav class="options" aria-label="Chọn phương án">
-    <a class="btn btn-primary" href="a.html">Thử phương án A</a>
-    <a class="btn btn-primary" href="b.html">Thử phương án B</a>
-    <a class="btn btn-primary" href="c.html">Thử phương án C</a>
-  </nav>
+    <nav class="option-list" aria-label="Chọn phương án">
+      <a class="btn" href="a.html"><span class="letter">A</span>Thử phương án A</a>
+      <a class="btn" href="b.html"><span class="letter">B</span>Thử phương án B</a>
+      <a class="btn" href="c.html"><span class="letter">C</span>Thử phương án C</a>
+    </nav>
+  </aside>
 </div>
 <script src="fixture.js"></script>
 <script src="shared.js"></script>

@@ -3,11 +3,12 @@
 function renderContext(el) {
   const f = FIXTURE;
   el.innerHTML = `
-    <p class="muted">${f.course} · Hạn nộp: ${f.assignment.deadline}</p>
+    <div class="meta"><span>${f.course}</span><span class="deadline">Hạn nộp ${f.assignment.deadline}</span></div>
     <h2>${f.assignment.title}</h2>
-    <p>${f.assignment.prompt}</p>
+    <p class="prompt">${f.assignment.prompt}</p>
     <h3>Rubric</h3>
-    <ul>${f.rubric.map(c => `<li><b>${c.name}</b> (${c.points} điểm): ${c.desc}</li>`).join("")}</ul>
+    <ul class="rubric">${f.rubric.map(c =>
+      `<li><span class="pts">${c.points}đ</span><span><b>${c.name}</b><br>${c.desc}</span></li>`).join("")}</ul>
     <h3>Bài làm của bạn</h3>
     <div class="paper">${f.submission.map(p => `<p id="${p.id}">${p.text}</p>`).join("")}</div>`;
 }

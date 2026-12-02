@@ -27,7 +27,7 @@ Khi **vừa làm xong một bài có tính điểm và còn ít thời gian trư
 | :---- | :---- | :---- | :---- |
 | A | Học viên tự đối chiếu bài với checklist theo rubric; AI chỉ trả lời khi học viên bấm "Hỏi AI" ở một tiêu chí. | Nguyễn Hoàng Huy | [a.html](prototype/a.html) |
 | B | Học viên bấm gọi AI chấm nháp toàn bộ rubric; AI trích căn cứ, gắn độ tin cậy và gợi ý sửa; học viên duyệt từng nhận định rồi tự quyết định nộp. | Vũ Gia Linh | [b.html](prototype/b.html) |
-| C | AI tự chạy khi bài được lưu nháp, tự sửa format, hỏi trước khi sửa nội dung và chuyển TA tiêu chí không chắc; học viên duyệt hoặc hoàn tác. | Nguyễn Huy Tấn | [c.html](prototype/c.html) |
+| C | AI tự kiểm tra cả bài khi bài được lưu nháp và tự đánh dấu chỗ chưa đạt; chỉ sửa bài khi học viên bấm Áp dụng, để học viên tự quyết hoặc nhờ TA ở tiêu chí AI không chắc, và không bao giờ tự nộp. | Nguyễn Huy Tấn | [c.html](prototype/c.html) |
 
 Link công khai: xem [prototype-link.md](prototype-link.md).
 

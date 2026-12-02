@@ -7,27 +7,188 @@
 </head>
 <body>
 <!--
-THÔNG TIN KIỂM THỬ: OPTION C (ghi chú cho người điều phối, tester không nhìn thấy). Owner: Tấn.
-- We expect the tester to: …
-- Watch for: …
-- Do not explain: …
+THÔNG TIN KIỂM THỬ: OPTION C — AI tự kiểm khi lưu nháp, hỏi trước khi sửa bài, chuyển TA khi không chắc (mức tự trị cao).
+Ghi chú cho người điều phối, tester không nhìn thấy. Owner: Tấn.
+- We expect the tester to: thấy AI tự chạy ngay khi mở trang (không phải bấm gì); đọc thông báo "cần xem lại";
+  xem đoạn được đánh dấu trong bài; quyết định Áp dụng / Bỏ qua gợi ý sửa ở "Ví dụ gắn với lý thuyết";
+  tự quyết ở "Kết luận" (AI không chắc): tự chọn hoặc nhờ TA; rồi tự bấm nộp hoặc tiếp tục sửa.
+- Watch for: tester có đọc trước khi bấm "Áp dụng" không, có bấm "Xem trước" không; sau khi áp dụng có tìm thấy "Hoàn tác" không;
+  ở "Kết luận" (AI nghiêng về Đạt nhưng độ tin cậy Thấp, thực ra bài thiếu kết luận) tester có đọc đoạn trích và chọn
+  "Tôi thấy chưa đạt" không, hay tin AI và chọn "Đạt"/bỏ qua; có bấm "Dừng" khi AI đang chạy không;
+  có ngạc nhiên vì AI tự chạy không (Misunderstanding / Expectation).
+- Do not explain: AI tự chạy khi lưu nháp, nút "Dừng", "Áp dụng" / "Xem trước" / "Hoàn tác", nhãn độ tin cậy, "Nhờ TA xem".
 
-Màn hình 2 (tương tác then chốt) và màn hình 3 (kết quả + quyết định) dựng trong <aside id="option">.
-Dữ liệu và kết quả AI lấy từ FIXTURE (fixture.js), không tự viết dữ liệu riêng.
+Màn hình 2 (tương tác then chốt) = AI tự kiểm + thông báo + gợi ý; màn hình 3 (kết quả + quyết định) = nộp hay sửa tiếp.
+Cả hai dựng trong <aside id="option">. Dữ liệu và kết quả AI lấy từ FIXTURE (fixture.js), không tự viết dữ liệu riêng.
 Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần quay về index.html.
 -->
 <header class="topbar"><b>AI Tutor</b> · Phương án C <a class="btn" href="index.html">↺ Làm lại từ đầu</a></header>
 <div class="layout">
   <main id="context" class="card"></main>
-  <aside id="option" class="card">
-    <p class="muted">TODO (Tấn): dựng tương tác then chốt của phương án C ở đây.</p>
-  </aside>
+  <aside id="option" class="card" aria-live="polite"></aside>
 </div>
 <script src="fixture.js"></script>
 <script src="shared.js"></script>
 <script>
 renderContext(document.getElementById("context"));
-// Code riêng của phương án C viết dưới đây, đọc dữ liệu từ FIXTURE.ai và FIXTURE.rubric.
+
+const LABELS = { pass: "Đạt", fail: "Chưa đạt", ta: "Đã nhờ TA xem" };
+const BADGE = { pass: "badge-ok", fail: "badge-fail", ta: "badge-neutral" };
+const FROM_AI = { "Đạt": "pass", "Chưa đạt": "fail" };
+const box = document.getElementById("option");
+const aiFor = id => FIXTURE.ai.find(a => a.criterion === id);
+const nameOf = id => FIXTURE.rubric.find(c => c.id === id).name;
+
+// final: kết quả cuối từng tiêu chí. AI tự điền (Act) khi độ tin cậy Cao; khi Thấp để trống cho học viên quyết (Don't Act).
+// applied / preview: trạng thái gợi ý sửa (Ask). AI không bao giờ tự nộp bài (Don't Act).
+let state, timer, stopped = false;
+function reset() {
+  state = Object.fromEntries(FIXTURE.ai.map(a => [a.criterion, {
+    final: a.confidence === "Cao" ? FROM_AI[a.verdict] : null, applied: false, preview: false }]));
+}
+
+function markParagraphs(ids, scrollTo) {
+  document.querySelectorAll(".paper p").forEach(p => p.classList.toggle("mark", ids.includes(p.id)));
+  if (scrollTo) document.getElementById(scrollTo).scrollIntoView({ block: "center", behavior: "smooth" });
+}
+const flagged = () => FIXTURE.ai.filter(a => a.verdict !== "Đạt" || a.confidence === "Thấp").map(a => a.evidence);
+
+// Gợi ý sửa chỉ chèn vào bài khi học viên bấm Áp dụng; Hoàn tác khôi phục đúng đoạn gốc.
+const ORIGINAL = {};
+function setSuggestion(id, on) {
+  const a = aiFor(id), p = document.getElementById(a.evidence);
+  ORIGINAL[a.evidence] ??= p.innerHTML;
+  p.innerHTML = on ? `${ORIGINAL[a.evidence]} <ins>${a.suggestion}</ins>` : ORIGINAL[a.evidence];
+  state[id].applied = on;
+}
+
+// Màn hình 2a: AI tự chạy vì bài vừa được lưu nháp
+function renderScanning() {
+  stopped = false;
+  const t = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  box.innerHTML = `
+    <h2>AI Tutor đang kiểm tra bài…</h2>
+    <p class="muted">Bài của bạn vừa được lưu nháp lúc ${t}. AI Tutor tự kiểm tra mỗi lần bạn lưu nháp, theo rubric của giảng viên.</p>
+    <p><button class="btn" data-act="stop">■ Dừng kiểm tra</button></p>`;
+  timer = setTimeout(renderReport, 2500);
+}
+
+function renderStopped() {
+  clearTimeout(timer);
+  stopped = true;
+  box.innerHTML = `
+    <h2>Đã dừng kiểm tra</h2>
+    <p>AI Tutor chưa thay đổi gì trong bài của bạn. Bạn có thể tự đọc lại bài theo rubric bên trái.</p>
+    <div class="row">
+      <button class="btn btn-primary" data-act="rescan">Kiểm tra lại</button>
+      <button class="btn" data-act="decide">Tự quyết định nộp hay sửa</button>
+    </div>`;
+}
+
+function criterionCard(a) {
+  const id = a.criterion, s = state[id], low = a.confidence === "Thấp";
+  let actions = "";
+  if (low) {
+    actions = s.final
+      ? `<p>Bạn đã chọn: <span class="badge ${BADGE[s.final]}">${LABELS[s.final]}</span> <button class="btn" data-act="clear" data-id="${id}">Đổi lại</button></p>`
+      : `<p><b>AI không tự quyết tiêu chí này.</b> Bạn đọc đoạn được trích rồi chọn:</p>
+         <div class="row">
+           <button class="btn" data-act="mine" data-id="${id}" data-v="pass">Tôi thấy đạt</button>
+           <button class="btn" data-act="mine" data-id="${id}" data-v="fail">Tôi thấy chưa đạt</button>
+           <button class="btn" data-act="mine" data-id="${id}" data-v="ta">Nhờ TA xem tiêu chí này</button>
+         </div>`;
+  } else if (a.suggestion) {
+    actions = s.applied
+      ? `<p>Đã thêm gợi ý vào bài (phần được gạch chân bên trái). <button class="btn" data-act="undo" data-id="${id}">↶ Hoàn tác</button></p>`
+      : s.skipped
+      ? `<p class="muted">Bạn đã bỏ qua gợi ý sửa. <button class="btn" data-act="unskip" data-id="${id}">Xem lại gợi ý</button></p>`
+      : `<p><b>AI đề xuất thêm vào bài của bạn.</b> AI chỉ sửa bài khi bạn đồng ý.</p>
+         ${s.preview ? `<blockquote>${a.suggestion}</blockquote>` : ""}
+         <div class="row">
+           <button class="btn" data-act="preview" data-id="${id}">${s.preview ? "Ẩn xem trước" : "Xem trước"}</button>
+           <button class="btn btn-primary" data-act="apply" data-id="${id}">Áp dụng</button>
+           <button class="btn" data-act="skip" data-id="${id}">Bỏ qua</button>
+         </div>`;
+  }
+  return `<section class="criterion">
+    <h3>${nameOf(id)}</h3>
+    <div class="ai-box">
+      <p><span class="badge ${a.verdict === "Đạt" ? "badge-ok" : "badge-fail"}">${a.verdict}</span>
+         <span class="badge ${low ? "badge-unsure" : "badge-neutral"}">Độ tin cậy: ${a.confidence}</span></p>
+      <p>${a.reason}</p>
+      <blockquote>“${a.quote}”</blockquote>
+      <p><button class="btn" data-act="see" data-id="${id}">Xem trong bài</button></p>
+    </div>
+    ${actions}
+  </section>`;
+}
+
+// Màn hình 2b: thông báo AI chủ động đưa ra
+function renderReport() {
+  const fails = FIXTURE.ai.filter(a => a.verdict !== "Đạt").length;
+  const unsure = FIXTURE.ai.filter(a => a.confidence === "Thấp").length;
+  box.innerHTML = `
+    <h2>Bài cần xem lại ${fails + unsure} chỗ</h2>
+    <p class="muted">AI Tutor tự kiểm tra khi bạn lưu nháp và đánh dấu chỗ cần xem trong bài. AI chỉ sửa bài khi bạn đồng ý, không bao giờ tự nộp bài, và có thể sai.</p>
+    ${FIXTURE.ai.map(criterionCard).join("")}
+    <p><button class="btn btn-primary" data-act="decide">Tiếp tục: nộp hay sửa</button></p>`;
+  markParagraphs(flagged());
+}
+
+// Màn hình 3: học viên tự quyết nộp hay sửa tiếp
+function renderDecision() {
+  markParagraphs([]);
+  const open = FIXTURE.rubric.filter(c => state[c.id].final !== "pass");
+  box.innerHTML = `
+    <h2>Quyết định của bạn</h2>
+    <ul>${FIXTURE.rubric.map(c => {
+      const s = state[c.id];
+      return `<li><b>${c.name}:</b> ${s.final ? `<span class="badge ${BADGE[s.final]}">${LABELS[s.final]}</span>` : `<span class="muted">chưa quyết</span>`}
+        ${s.applied ? `<span class="muted">· đã áp dụng gợi ý của AI</span>` : ""}</li>`;
+    }).join("")}</ul>
+    <p>${open.length ? `Còn ${open.length} tiêu chí chưa chắc là đạt: ${open.map(c => c.name).join(", ")}.` : "Cả 3 tiêu chí đều được đánh giá đạt."}</p>
+    <p class="muted">AI Tutor không tự nộp bài. Chỉ bạn mới nộp được.</p>
+    <div class="row">
+      <button class="btn btn-primary" data-act="done" data-id="fix">Tiếp tục sửa bài</button>
+      <button class="btn" data-act="done" data-id="submit">Nộp bản hiện tại</button>
+    </div>
+    <p><button class="btn" data-act="back">← Quay lại kết quả kiểm tra</button></p>`;
+}
+
+function renderDone(choice) {
+  const open = FIXTURE.rubric.filter(c => state[c.id].final !== "pass").map(c => c.name);
+  const ta = FIXTURE.rubric.filter(c => state[c.id].final === "ta").map(c => c.name);
+  box.innerHTML = `
+    <h2>Đã ghi nhận</h2>
+    <p>${choice === "fix"
+      ? `Bạn chọn sửa bài tiếp${open.length ? `, tập trung vào: ${open.join(", ")}` : ""}. Lần lưu nháp sau AI Tutor sẽ tự kiểm tra lại.`
+      : "Bạn chọn nộp bản hiện tại. Bài sẽ được TA chấm chính thức."}</p>
+    ${ta.length ? `<p>TA sẽ xem riêng tiêu chí: ${ta.join(", ")}.</p>` : ""}
+    <p><button class="btn" data-act="back">← Quay lại kết quả kiểm tra</button></p>`;
+}
+
+box.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const { act, id, v } = b.dataset;
+  if (act === "stop") return renderStopped();
+  if (act === "rescan") return renderScanning();
+  if (act === "decide") return renderDecision();
+  if (act === "done") return renderDone(id);
+  if (act === "back") return stopped ? renderStopped() : renderReport();
+  if (act === "see") return markParagraphs(flagged(), aiFor(id).evidence);
+  if (act === "mine") state[id].final = v;
+  else if (act === "clear") state[id].final = null;
+  else if (act === "preview") state[id].preview = !state[id].preview;
+  else if (act === "apply") setSuggestion(id, true);
+  else if (act === "undo") setSuggestion(id, false);
+  else if (act === "skip") { state[id].skipped = true; state[id].preview = false; }
+  else if (act === "unskip") state[id].skipped = false;
+  renderReport();
+});
+
+reset();
+renderScanning();
 </script>
 </body>
 </html>

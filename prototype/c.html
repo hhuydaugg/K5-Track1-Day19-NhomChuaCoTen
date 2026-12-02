@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Tutor · Phương án C</title>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -20,12 +21,16 @@ Ghi chú cho người điều phối, tester không nhìn thấy. Owner: Tấn.
 
 Màn hình 2 (tương tác then chốt) = AI tự kiểm + thông báo + gợi ý; màn hình 3 (kết quả + quyết định) = nộp hay sửa tiếp.
 Cả hai dựng trong <aside id="option">. Dữ liệu và kết quả AI lấy từ FIXTURE (fixture.js), không tự viết dữ liệu riêng.
+Giao diện dựng lại theo Figma "AI Tutor · Day19 prototype A/B/C", frame "Màn hình · Phương án C"; logic giữ nguyên.
 Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần quay về index.html.
 -->
-<header class="topbar"><b>AI Tutor</b> · Phương án C <a class="btn" href="index.html">↺ Làm lại từ đầu</a></header>
+<header class="topbar">
+  <div class="brand"><span class="mono" aria-hidden="true">AI</span><b>AI Tutor</b><span class="screen-pill">Phương án C</span></div>
+  <a class="btn" href="index.html">↺ Làm lại từ đầu</a>
+</header>
 <div class="layout">
-  <main id="context" class="card"></main>
-  <aside id="option" class="card" aria-live="polite"></aside>
+  <main id="context" class="context"></main>
+  <aside id="option" class="panel" aria-live="polite"></aside>
 </div>
 <script src="fixture.js"></script>
 <script src="shared.js"></script>
@@ -33,11 +38,11 @@ Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần
 renderContext(document.getElementById("context"));
 
 const LABELS = { pass: "Đạt", fail: "Chưa đạt", ta: "Đã nhờ TA xem" };
-const BADGE = { pass: "badge-ok", fail: "badge-fail", ta: "badge-neutral" };
+const CHIP = { pass: chip("ok", "✓ Đạt"), fail: chip("fail", "✗ Chưa đạt"), ta: chip("conf", "Đã nhờ TA xem") };
 const FROM_AI = { "Đạt": "pass", "Chưa đạt": "fail" };
 const box = document.getElementById("option");
-const aiFor = id => FIXTURE.ai.find(a => a.criterion === id);
-const nameOf = id => FIXTURE.rubric.find(c => c.id === id).name;
+const aiFor = id => AI_BY[id];
+const nameOf = id => RUBRIC[id].name;
 
 // final: kết quả cuối từng tiêu chí. AI tự điền (Act) khi độ tin cậy Cao; khi Thấp để trống cho học viên quyết (Don't Act).
 // applied / preview: trạng thái gợi ý sửa (Ask). AI không bao giờ tự nộp bài (Don't Act).
@@ -47,10 +52,6 @@ function reset() {
     final: a.confidence === "Cao" ? FROM_AI[a.verdict] : null, applied: false, preview: false }]));
 }
 
-function markParagraphs(ids, scrollTo) {
-  document.querySelectorAll(".paper p").forEach(p => p.classList.toggle("mark", ids.includes(p.id)));
-  if (scrollTo) document.getElementById(scrollTo).scrollIntoView({ block: "center", behavior: "smooth" });
-}
 const flagged = () => FIXTURE.ai.filter(a => a.verdict !== "Đạt" || a.confidence === "Thấp").map(a => a.evidence);
 
 // Gợi ý sửa chỉ chèn vào bài khi học viên bấm Áp dụng; Hoàn tác khôi phục đúng đoạn gốc.
@@ -67,8 +68,8 @@ function renderScanning() {
   stopped = false;
   const t = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
   box.innerHTML = `
-    <h2>AI Tutor đang kiểm tra bài…</h2>
-    <p class="muted">Bài của bạn vừa được lưu nháp lúc ${t}. AI Tutor tự kiểm tra mỗi lần bạn lưu nháp, theo rubric của giảng viên.</p>
+    ${panelHead("AI Tutor đang kiểm tra bài…", `Bài của bạn vừa được lưu nháp lúc ${t}. AI Tutor tự kiểm tra mỗi lần bạn lưu nháp, theo rubric của giảng viên.`)}
+    <div class="scan-bar" role="progressbar" aria-label="AI Tutor đang kiểm tra bài"></div>
     <p><button class="btn" data-act="stop">■ Dừng kiểm tra</button></p>`;
   timer = setTimeout(renderReport, 2500);
 }
@@ -77,8 +78,7 @@ function renderStopped() {
   clearTimeout(timer);
   stopped = true;
   box.innerHTML = `
-    <h2>Đã dừng kiểm tra</h2>
-    <p>AI Tutor chưa thay đổi gì trong bài của bạn. Bạn có thể tự đọc lại bài theo rubric bên trái.</p>
+    ${panelHead("Đã dừng kiểm tra", "AI Tutor chưa thay đổi gì trong bài của bạn. Bạn có thể tự đọc lại bài theo rubric bên trái.")}
     <div class="row">
       <button class="btn btn-primary" data-act="rescan">Kiểm tra lại</button>
       <button class="btn" data-act="decide">Tự quyết định nộp hay sửa</button>
@@ -90,35 +90,30 @@ function criterionCard(a) {
   let actions = "";
   if (low) {
     actions = s.final
-      ? `<p>Bạn đã chọn: <span class="badge ${BADGE[s.final]}">${LABELS[s.final]}</span> <button class="btn" data-act="clear" data-id="${id}">Đổi lại</button></p>`
+      ? `<p>Bạn đã chọn: ${CHIP[s.final]}</p><button class="btn" data-act="clear" data-id="${id}">Đổi lại</button>`
       : `<p><b>AI không tự quyết tiêu chí này.</b> Bạn đọc đoạn được trích rồi chọn:</p>
          <div class="row">
            <button class="btn" data-act="mine" data-id="${id}" data-v="pass">Tôi thấy đạt</button>
            <button class="btn" data-act="mine" data-id="${id}" data-v="fail">Tôi thấy chưa đạt</button>
-           <button class="btn" data-act="mine" data-id="${id}" data-v="ta">Nhờ TA xem tiêu chí này</button>
+           <button class="btn btn-ghost" data-act="mine" data-id="${id}" data-v="ta">Nhờ TA xem tiêu chí này</button>
          </div>`;
   } else if (a.suggestion) {
     actions = s.applied
-      ? `<p>Đã thêm gợi ý vào bài (phần được gạch chân bên trái). <button class="btn" data-act="undo" data-id="${id}">↶ Hoàn tác</button></p>`
+      ? `<p>Đã thêm gợi ý vào bài (phần được gạch chân bên trái).</p><button class="btn" data-act="undo" data-id="${id}">↶ Hoàn tác</button>`
       : s.skipped
-      ? `<p class="muted">Bạn đã bỏ qua gợi ý sửa. <button class="btn" data-act="unskip" data-id="${id}">Xem lại gợi ý</button></p>`
+      ? `<p class="muted">Bạn đã bỏ qua gợi ý sửa.</p><button class="btn btn-ghost" data-act="unskip" data-id="${id}">Xem lại gợi ý</button>`
       : `<p><b>AI đề xuất thêm vào bài của bạn.</b> AI chỉ sửa bài khi bạn đồng ý.</p>
-         ${s.preview ? `<div class="ai-box"><p><b>Gợi ý sửa:</b> ${a.suggestion}</p></div>` : ""}
+         ${s.preview ? `<div class="ai-box"><p class="ai-label">Gợi ý sửa</p><p>${a.suggestion}</p></div>` : ""}
          <div class="row">
            <button class="btn" data-act="preview" data-id="${id}">${s.preview ? "Ẩn xem trước" : "Xem trước"}</button>
            <button class="btn btn-primary" data-act="apply" data-id="${id}">Áp dụng</button>
-           <button class="btn" data-act="skip" data-id="${id}">Bỏ qua</button>
+           <button class="btn btn-ghost" data-act="skip" data-id="${id}">Bỏ qua</button>
          </div>`;
   }
-  return `<section class="criterion">
-    <h3>${nameOf(id)}</h3>
-    <div class="ai-box">
-      <p><span class="badge ${a.verdict === "Đạt" ? "badge-ok" : "badge-fail"}">${a.verdict}</span>
-         <span class="badge ${low ? "badge-unsure" : "badge-neutral"}">Độ tin cậy: ${a.confidence}</span></p>
-      <p>${a.reason}</p>
-      <blockquote>“${a.quote}”</blockquote>
-      <p><button class="btn" data-act="see" data-id="${id}">Xem trong bài</button></p>
-    </div>
+  return `<section class="card">
+    ${critHead(id)}
+    ${aiAnswer(a, { warn: false })}
+    <button class="btn btn-ghost" data-act="see" data-id="${id}">Xem trong bài</button>
     ${actions}
   </section>`;
 }
@@ -128,30 +123,31 @@ function renderReport() {
   const fails = FIXTURE.ai.filter(a => a.verdict !== "Đạt").length;
   const unsure = FIXTURE.ai.filter(a => a.confidence === "Thấp").length;
   box.innerHTML = `
-    <h2>Bài cần xem lại ${fails + unsure} chỗ</h2>
-    <p class="muted">AI Tutor tự kiểm tra khi bạn lưu nháp và đánh dấu chỗ cần xem trong bài. AI chỉ sửa bài khi bạn đồng ý, không bao giờ tự nộp bài, và có thể sai.</p>
+    ${panelHead(`Bài cần xem lại ${fails + unsure} chỗ`, "AI Tutor tự kiểm tra khi bạn lưu nháp và đánh dấu chỗ cần xem trong bài. AI chỉ sửa bài khi bạn đồng ý, không bao giờ tự nộp bài, và có thể sai.")}
     ${FIXTURE.ai.map(criterionCard).join("")}
     <p><button class="btn btn-primary" data-act="decide">Tiếp tục: nộp hay sửa</button></p>`;
-  markParagraphs(flagged());
+  markEvidence(flagged());
 }
 
 // Màn hình 3: học viên tự quyết nộp hay sửa tiếp
 function renderDecision() {
-  markParagraphs([]);
+  markEvidence([]);
   const open = FIXTURE.rubric.filter(c => state[c.id].final !== "pass");
   box.innerHTML = `
-    <h2>Quyết định của bạn</h2>
-    <ul>${FIXTURE.rubric.map(c => {
-      const s = state[c.id];
-      return `<li><b>${c.name}:</b> ${s.final ? `<span class="badge ${BADGE[s.final]}">${LABELS[s.final]}</span>` : `<span class="muted">chưa quyết</span>`}
-        ${s.applied ? `<span class="muted">· đã áp dụng gợi ý của AI</span>` : ""}</li>`;
-    }).join("")}</ul>
-    <p>${open.length ? `Còn ${open.length} tiêu chí chưa chắc là đạt: ${open.map(c => c.name).join(", ")}.` : "Cả 3 tiêu chí đều được đánh giá đạt."}</p>
-    <p class="muted">AI Tutor không tự nộp bài. Chỉ bạn mới nộp được.</p>
-    <div class="row">
-      <button class="btn btn-primary" data-act="done" data-id="fix">Tiếp tục sửa bài</button>
-      <button class="btn" data-act="done" data-id="submit">Nộp bản hiện tại</button>
-    </div>
+    ${panelHead("Quyết định của bạn")}
+    <section class="card">
+      <ul class="summary">${FIXTURE.rubric.map(c => {
+        const s = state[c.id];
+        return `<li><b>${c.name}:</b> ${s.final ? CHIP[s.final] : `<span class="muted">chưa quyết</span>`}
+          ${s.applied ? `<span class="muted">· đã áp dụng gợi ý của AI</span>` : ""}</li>`;
+      }).join("")}</ul>
+      <p>${open.length ? `Còn ${open.length} tiêu chí chưa chắc là đạt: ${open.map(c => c.name).join(", ")}.` : "Cả 3 tiêu chí đều được đánh giá đạt."}</p>
+      <p class="muted">AI Tutor không tự nộp bài. Chỉ bạn mới nộp được.</p>
+      <div class="row">
+        <button class="btn btn-primary" data-act="done" data-id="fix">Tiếp tục sửa bài</button>
+        <button class="btn" data-act="done" data-id="submit">Nộp bản hiện tại</button>
+      </div>
+    </section>
     <p><button class="btn" data-act="back">← Quay lại kết quả kiểm tra</button></p>`;
 }
 
@@ -159,11 +155,13 @@ function renderDone(choice) {
   const open = FIXTURE.rubric.filter(c => state[c.id].final !== "pass").map(c => c.name);
   const ta = FIXTURE.rubric.filter(c => state[c.id].final === "ta").map(c => c.name);
   box.innerHTML = `
-    <h2>Đã ghi nhận</h2>
-    <p>${choice === "fix"
-      ? `Bạn chọn sửa bài tiếp${open.length ? `, tập trung vào: ${open.join(", ")}` : ""}. Lần lưu nháp sau AI Tutor sẽ tự kiểm tra lại.`
-      : "Bạn chọn nộp bản hiện tại. Bài sẽ được TA chấm chính thức."}</p>
-    ${ta.length ? `<p>TA sẽ xem riêng tiêu chí: ${ta.join(", ")}.</p>` : ""}
+    ${panelHead("Đã ghi nhận")}
+    <section class="card">
+      <p>${choice === "fix"
+        ? `Bạn chọn sửa bài tiếp${open.length ? `, tập trung vào: ${open.join(", ")}` : ""}. Lần lưu nháp sau AI Tutor sẽ tự kiểm tra lại.`
+        : "Bạn chọn nộp bản hiện tại. Bài sẽ được TA chấm chính thức."}</p>
+      ${ta.length ? `<p>TA sẽ xem riêng tiêu chí: ${ta.join(", ")}.</p>` : ""}
+    </section>
     <p><button class="btn" data-act="back">← Quay lại kết quả kiểm tra</button></p>`;
 }
 
@@ -176,7 +174,7 @@ box.addEventListener("click", e => {
   if (act === "decide") return renderDecision();
   if (act === "done") return renderDone(id);
   if (act === "back") return stopped ? renderStopped() : renderReport();
-  if (act === "see") return markParagraphs(flagged(), aiFor(id).evidence);
+  if (act === "see") return markEvidence(flagged(), aiFor(id).evidence);
   if (act === "mine") state[id].final = v;
   else if (act === "clear") state[id].final = null;
   else if (act === "preview") state[id].preview = !state[id].preview;

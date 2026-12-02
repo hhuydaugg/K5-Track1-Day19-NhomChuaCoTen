@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Tutor · Phương án A</title>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -17,12 +18,16 @@ Ghi chú cho người điều phối, tester không nhìn thấy. Owner: Huy.
 - Do not explain: nút "Hỏi AI", nhãn độ tin cậy, nút "Dùng nhận định này", "Xem trong bài", phần "Xem ví dụ".
 
 Màn hình 2 (tương tác then chốt) = checklist; màn hình 3 (kết quả + quyết định) = tổng kết. Cả hai dựng trong <aside id="option">.
+Thiết kế: Figma "AI Tutor · Day19 prototype A/B/C", frame "Màn hình · Phương án A".
 Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần quay về index.html.
 -->
-<header class="topbar"><b>AI Tutor</b> · Phương án A <a class="btn" href="index.html">↺ Làm lại từ đầu</a></header>
+<header class="topbar">
+  <div class="brand"><span class="mono" aria-hidden="true">AI</span><b>AI Tutor</b><span class="screen-pill">Phương án A</span></div>
+  <a class="btn" href="index.html">↺ Làm lại từ đầu</a>
+</header>
 <div class="layout">
-  <main id="context" class="card"></main>
-  <aside id="option" class="card" aria-live="polite"></aside>
+  <main id="context" class="context"></main>
+  <aside id="option" class="panel" aria-live="polite"></aside>
 </div>
 <script src="fixture.js"></script>
 <script src="shared.js"></script>
@@ -39,60 +44,38 @@ const EXAMPLES = {
         bad: "Đi du lịch dịp lễ thì nên đặt phòng sớm." },
 };
 const LABELS = { pass: "Đạt", fail: "Chưa đạt", unsure: "Chưa chắc" };
-const BADGE = { pass: "badge-ok", fail: "badge-fail", unsure: "badge-unsure" };
+const CHIP = { pass: chip("ok", "✓ Đạt"), fail: chip("fail", "✗ Chưa đạt"), unsure: chip("warn", "? Chưa chắc") };
 const FROM_AI = { "Đạt": "pass", "Chưa đạt": "fail" };
 
 // mine: lựa chọn của học viên; asked: đã từng hỏi AI; shown: câu trả lời AI đang mở
 const state = Object.fromEntries(FIXTURE.rubric.map(c => [c.id, { mine: null, asked: false, shown: false }]));
 const box = document.getElementById("option");
-const aiFor = id => FIXTURE.ai.find(a => a.criterion === id);
 
-function markParagraph(pid) {
-  document.querySelectorAll(".paper p").forEach(p => p.classList.toggle("mark", p.id === pid));
-  if (pid) document.getElementById(pid).scrollIntoView({ block: "center", behavior: "smooth" });
-}
-
-function askButton(id) {
-  return `<button class="btn" data-act="ask" data-id="${id}">Hỏi AI về tiêu chí này</button>`;
-}
-
-function aiAnswer(id) {
-  const a = aiFor(id);
-  const low = a.confidence === "Thấp";
-  return `<div class="ai-box">
-    <p><b>AI nhận định:</b> <span class="badge ${a.verdict === "Đạt" ? "badge-ok" : "badge-fail"}">${a.verdict}</span>
-       <span class="badge ${low ? "badge-unsure" : "badge-neutral"}">Độ tin cậy: ${a.confidence}</span></p>
-    ${low ? `<p><b>AI không chắc ở tiêu chí này.</b> Bạn nên tự đọc lại đoạn được trích trước khi quyết định.</p>` : ""}
-    <p>${a.reason}</p>
-    <p class="muted">Căn cứ trong bài của bạn:</p>
-    <blockquote>“${a.quote}”</blockquote>
-    ${a.suggestion ? `<p><b>Gợi ý sửa:</b> ${a.suggestion}</p>` : ""}
-    <div class="row">
-      <button class="btn" data-act="use" data-id="${id}">Dùng nhận định này</button>
-      <button class="btn" data-act="see" data-id="${id}">Xem trong bài</button>
-      <button class="btn" data-act="dismiss" data-id="${id}">Bỏ qua</button>
-    </div>
+const askButton = id => `<button class="btn btn-ghost" data-act="ask" data-id="${id}">Hỏi AI về tiêu chí này</button>`;
+const aiPart = id => `${aiAnswer(AI_BY[id])}
+  <div class="row">
+    <button class="btn" data-act="use" data-id="${id}">Dùng nhận định này</button>
+    <button class="btn btn-ghost" data-act="see" data-id="${id}">Xem trong bài</button>
+    <button class="btn btn-ghost" data-act="dismiss" data-id="${id}">Bỏ qua</button>
   </div>`;
-}
 
 // Màn hình 2: checklist tự kiểm
 function renderChecklist() {
   box.innerHTML = `
-    <h2>Tự kiểm theo rubric</h2>
-    <p class="muted">Bạn tự đánh giá từng tiêu chí. AI chỉ trả lời khi bạn bấm “Hỏi AI”, không tự chấm cả bài và không sửa bài của bạn. AI có thể sai.</p>
+    ${panelHead("Tự kiểm theo rubric", "Bạn tự đánh giá từng tiêu chí. AI chỉ trả lời khi bạn bấm “Hỏi AI”, không tự chấm cả bài và không sửa bài của bạn. AI có thể sai.")}
     ${FIXTURE.rubric.map(c => `
-      <section class="criterion" id="crit-${c.id}">
-        <h3>${c.name} <span class="muted">(${c.points} điểm)</span></h3>
-        <p>${c.desc}</p>
+      <section class="card" id="crit-${c.id}">
+        ${critHead(c.id)}
+        <p class="muted">${c.desc}</p>
         <details><summary>Xem ví dụ đạt / chưa đạt</summary>
-          <p><span class="badge badge-ok">Đạt</span> ${EXAMPLES[c.id].good}</p>
-          <p><span class="badge badge-fail">Chưa đạt</span> ${EXAMPLES[c.id].bad}</p>
+          <p>${chip("ok", "✓ Đạt")} ${EXAMPLES[c.id].good}</p>
+          <p>${chip("fail", "✗ Chưa đạt")} ${EXAMPLES[c.id].bad}</p>
         </details>
-        <fieldset><legend>Bài của bạn ở tiêu chí này:</legend>
+        <fieldset><legend>Bài của bạn ở tiêu chí này</legend>
           <div class="row">${Object.entries(LABELS).map(([v, l]) =>
-            `<label><input type="radio" name="${c.id}" value="${v}" ${state[c.id].mine === v ? "checked" : ""}> ${l}</label>`).join("")}</div>
+            `<label class="choice"><input type="radio" name="${c.id}" value="${v}" ${state[c.id].mine === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
         </fieldset>
-        <div class="ai-slot">${state[c.id].shown ? aiAnswer(c.id) : askButton(c.id)}</div>
+        <div class="ai-slot">${state[c.id].shown ? aiPart(c.id) : askButton(c.id)}</div>
       </section>`).join("")}
     <p><button class="btn btn-primary" data-act="summary">Xem tổng kết</button></p>`;
 }
@@ -101,27 +84,31 @@ function renderChecklist() {
 function renderSummary() {
   const open = FIXTURE.rubric.filter(c => state[c.id].mine !== "pass");
   box.innerHTML = `
-    <h2>Tổng kết của bạn</h2>
-    <ul>${FIXTURE.rubric.map(c => {
-      const s = state[c.id];
-      return `<li><b>${c.name}:</b> ${s.mine ? `<span class="badge ${BADGE[s.mine]}">${LABELS[s.mine]}</span>` : `<span class="muted">chưa đánh giá</span>`}
-        ${s.asked ? `<span class="muted">· đã hỏi AI</span>` : ""}</li>`;
-    }).join("")}</ul>
-    <p>${open.length ? `Còn ${open.length} tiêu chí bạn chưa chắc là đạt: ${open.map(c => c.name).join(", ")}.` : "Bạn đánh giá bài đạt cả 3 tiêu chí."}</p>
-    <div class="row">
-      <button class="btn btn-primary" data-act="decide" data-id="fix">Sửa bài trước khi nộp</button>
-      <button class="btn" data-act="decide" data-id="submit">Nộp bản hiện tại</button>
-    </div>
+    ${panelHead("Tổng kết của bạn")}
+    <section class="card">
+      <ul class="summary">${FIXTURE.rubric.map(c => {
+        const s = state[c.id];
+        return `<li><b>${c.name}:</b> ${s.mine ? CHIP[s.mine] : `<span class="muted">chưa đánh giá</span>`}
+          ${s.asked ? `<span class="muted">· đã hỏi AI</span>` : ""}</li>`;
+      }).join("")}</ul>
+      <p>${open.length ? `Còn ${open.length} tiêu chí bạn chưa chắc là đạt: ${open.map(c => c.name).join(", ")}.` : "Bạn đánh giá bài đạt cả 3 tiêu chí."}</p>
+      <div class="row">
+        <button class="btn btn-primary" data-act="decide" data-id="fix">Sửa bài trước khi nộp</button>
+        <button class="btn" data-act="decide" data-id="submit">Nộp bản hiện tại</button>
+      </div>
+    </section>
     <p><button class="btn" data-act="back">← Quay lại tự kiểm</button></p>`;
 }
 
 function renderDone(choice) {
   const open = FIXTURE.rubric.filter(c => state[c.id].mine !== "pass").map(c => c.name);
   box.innerHTML = `
-    <h2>Đã ghi nhận</h2>
-    <p>${choice === "fix"
-      ? `Bạn chọn sửa bài trước khi nộp${open.length ? `, tập trung vào: ${open.join(", ")}` : ""}.`
-      : "Bạn chọn nộp bản hiện tại. Bài sẽ được TA chấm chính thức."}</p>
+    ${panelHead("Đã ghi nhận")}
+    <section class="card">
+      <p>${choice === "fix"
+        ? `Bạn chọn sửa bài trước khi nộp${open.length ? `, tập trung vào: ${open.join(", ")}` : ""}.`
+        : "Bạn chọn nộp bản hiện tại. Bài sẽ được TA chấm chính thức."}</p>
+    </section>
     <p><button class="btn" data-act="back">← Quay lại tự kiểm</button></p>`;
 }
 
@@ -136,21 +123,21 @@ box.addEventListener("click", e => {
   const slot = id && document.querySelector(`#crit-${id} .ai-slot`);
   if (act === "ask") {
     Object.assign(state[id], { asked: true, shown: true });
-    slot.innerHTML = aiAnswer(id);
-    markParagraph(aiFor(id).evidence);
+    slot.innerHTML = aiPart(id);
+    markEvidence([AI_BY[id].evidence], AI_BY[id].evidence);
     slot.scrollIntoView({ block: "nearest" });
   } else if (act === "use") {
-    const v = FROM_AI[aiFor(id).verdict];
+    const v = FROM_AI[AI_BY[id].verdict];
     state[id].mine = v;
     document.querySelector(`input[name="${id}"][value="${v}"]`).checked = true;
   } else if (act === "see") {
-    markParagraph(aiFor(id).evidence);
+    markEvidence([AI_BY[id].evidence], AI_BY[id].evidence);
   } else if (act === "dismiss") {
     state[id].shown = false;
     slot.innerHTML = askButton(id);
-    markParagraph(null);
+    markEvidence([]);
   } else if (act === "summary") {
-    markParagraph(null);
+    markEvidence([]);
     renderSummary();
   } else if (act === "decide") {
     renderDone(id);

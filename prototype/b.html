@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Tutor · Phương án B</title>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -14,13 +15,16 @@ THÔNG TIN KIỂM THỬ: OPTION B (ghi chú cho người điều phối, tester 
 
 Màn hình 2 (tương tác then chốt) và màn hình 3 (kết quả + quyết định) dựng trong <aside id="option">.
 Dữ liệu và kết quả AI lấy từ FIXTURE (fixture.js), không tự viết dữ liệu riêng.
+Giao diện dựng lại theo Figma "AI Tutor · Day19 prototype A/B/C", frame "Màn hình · Phương án B"; logic giữ nguyên.
 Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần quay về index.html.
 -->
-<header class="topbar"><b>AI Tutor</b> · Phương án B <a class="btn" href="index.html">↺ Làm lại từ đầu</a></header>
+<header class="topbar">
+  <div class="brand"><span class="mono" aria-hidden="true">AI</span><b>AI Tutor</b><span class="screen-pill">Phương án B</span></div>
+  <a class="btn" href="index.html">↺ Làm lại từ đầu</a>
+</header>
 <div class="layout">
-  <main id="context" class="card"></main>
-  <aside id="option" class="card" aria-live="polite">
-  </aside>
+  <main id="context" class="context"></main>
+  <aside id="option" class="panel" aria-live="polite"></aside>
 </div>
 <script src="fixture.js"></script>
 <script src="shared.js"></script>
@@ -28,7 +32,6 @@ Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần
 renderContext(document.getElementById("context"));
 // Phương án B: AI chấm nháp toàn bộ rubric, người duyệt từng nhận định rồi tự quyết định nộp.
 const opt = document.getElementById("option");
-const rubricById = Object.fromEntries(FIXTURE.rubric.map(c => [c.id, c]));
 const flipped = v => (v === "Đạt" ? "Chưa đạt" : "Đạt");
 // review[criterion] = null (chưa duyệt) | "accept" | "override" | "ignore"
 const review = Object.fromEntries(FIXTURE.ai.map(a => [a.criterion, null]));
@@ -36,18 +39,11 @@ let openId = null;
 let submitted = null;
 let started = false;
 
-const verdictBadge = v => `<span class="badge ${v === "Đạt" ? "badge-ok" : "badge-fail"}">${v}</span>`;
-const confBadge = c => `<span class="badge ${c === "Thấp" ? "badge-unsure" : "badge-neutral"}">Độ tin cậy: ${c}</span>`;
 const finalVerdict = a => review[a.criterion] === "override" ? flipped(a.verdict) : a.verdict;
 
 function highlight() {
-  FIXTURE.submission.forEach(p => document.getElementById(p.id).classList.remove("mark"));
-  const a = FIXTURE.ai.find(x => x.criterion === openId);
-  if (a) {
-    const el = document.getElementById(a.evidence);
-    el.classList.add("mark");
-    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }
+  const a = AI_BY[openId];
+  markEvidence(a ? [a.evidence] : [], a && a.evidence);
 }
 
 function statusText(a) {
@@ -61,63 +57,55 @@ function statusText(a) {
 
 function renderStart() {
   opt.innerHTML = `
-    <h2>AI Tutor</h2>
-    <p>AI có thể chấm nháp bài của bạn theo rubric. Kết quả chỉ là bản nháp, bạn duyệt và quyết định.</p>
-    <button class="btn btn-primary" data-act="start">Nhờ AI chấm nháp</button>`;
+    ${panelHead("AI Tutor", "AI có thể chấm nháp bài của bạn theo rubric. Kết quả chỉ là bản nháp, bạn duyệt và quyết định.")}
+    <p><button class="btn btn-primary" data-act="start">Nhờ AI chấm nháp</button></p>`;
 }
 
 function renderReview() {
   const done = Object.values(review).filter(Boolean).length;
   opt.innerHTML = `
-    <h2>AI chấm nháp theo rubric</h2>
-    <p class="muted">Đã duyệt ${done}/${FIXTURE.ai.length} tiêu chí. Quyết định cuối cùng là của bạn.</p>
+    ${panelHead("AI chấm nháp theo rubric", `Đã duyệt ${done}/${FIXTURE.ai.length} tiêu chí. Quyết định cuối cùng là của bạn.`)}
     ${FIXTURE.ai.map(a => {
-      const c = rubricById[a.criterion];
       const open = openId === a.criterion;
       const st = review[a.criterion];
-      const low = a.confidence === "Thấp";
-      return `<section class="criterion" data-id="${a.criterion}">
-        <h3>${c.name} <span class="muted">(${c.points} điểm)</span></h3>
-        <div class="ai-box">
-          <p><b>AI nhận định:</b> ${verdictBadge(a.verdict)} ${confBadge(a.confidence)}</p>
-          ${low ? `<p><b>AI không chắc ở tiêu chí này.</b> Bạn nên tự đọc lại đoạn được trích trước khi quyết định.</p>` : ""}
-          <p>${a.reason}</p>
-          ${open ? `<p class="muted">Căn cứ trong bài của bạn:</p>
-            <blockquote>“${a.quote}”</blockquote>
-            ${a.suggestion ? `<p><b>Gợi ý sửa:</b> ${a.suggestion}</p>` : `<p class="muted">AI không có gợi ý sửa cho tiêu chí này.</p>`}` : ""}
-          <button class="btn" data-act="toggle" data-id="${a.criterion}" aria-expanded="${open}">${open ? "Ẩn căn cứ" : "Xem căn cứ"}</button>
-        </div>
+      return `<section class="card" data-id="${a.criterion}">
+        ${critHead(a.criterion)}
+        ${aiAnswer(a, { quote: open, suggestion: open,
+          extra: open && !a.suggestion ? `<p class="muted">AI không có gợi ý sửa cho tiêu chí này.</p>` : "" })}
+        <button class="btn btn-ghost" data-act="toggle" data-id="${a.criterion}" aria-expanded="${open}">${open ? "Ẩn căn cứ" : "Xem căn cứ"}</button>
         <p class="muted" role="status">${statusText(a)}</p>
         <div class="row">
-          ${st ? `<button class="btn" data-act="undo" data-id="${a.criterion}">Hoàn tác</button>` : `
+          ${st ? `<button class="btn" data-act="undo" data-id="${a.criterion}">↶ Hoàn tác</button>` : `
           <button class="btn btn-primary" data-act="accept" data-id="${a.criterion}">Đồng ý</button>
-          <button class="btn" data-act="override" data-id="${a.criterion}">Đổi kết quả thành "${flipped(a.verdict)}"</button>
-          <button class="btn" data-act="ignore" data-id="${a.criterion}">Bỏ qua</button>`}
+          <button class="btn" data-act="override" data-id="${a.criterion}">Đổi kết quả thành “${flipped(a.verdict)}”</button>
+          <button class="btn btn-ghost" data-act="ignore" data-id="${a.criterion}">Bỏ qua</button>`}
         </div>
       </section>`;
     }).join("")}
-    <button class="btn btn-primary" data-act="summary">Xem tổng kết và quyết định</button>`;
+    <p><button class="btn btn-primary" data-act="summary">Xem tổng kết và quyết định</button></p>`;
   highlight();
 }
 
 function renderSummary() {
   const pending = FIXTURE.ai.filter(a => !review[a.criterion]).length;
   opt.innerHTML = `
-    <h2>Tổng kết trước khi nộp</h2>
-    <ul>${FIXTURE.ai.map(a => {
-      const c = rubricById[a.criterion];
-      const st = review[a.criterion];
-      const shown = st === "ignore" ? "Đã bỏ qua" : verdictBadge(finalVerdict(a));
-      const who = st === "override" ? "bạn đổi" : st === "accept" ? "AI, bạn đồng ý" : st === "ignore" ? "" : "AI, chưa duyệt";
-      return `<li><b>${c.name}</b>: ${shown} <span class="muted">${who ? "(" + who + ")" : ""}</span></li>`;
-    }).join("")}</ul>
-    ${pending ? `<p class="muted">Còn ${pending} tiêu chí chưa duyệt.</p>` : ""}
-    ${submitted ? `<p role="status"><b>${submitted === "fix" ? "Bạn chọn sửa bài rồi nộp lại." : "Bạn chọn giữ bản đã nộp để TA chấm."}</b></p>
-      <button class="btn" data-act="undo-submit">Hoàn tác lựa chọn</button>` : `
-    <div class="row">
-      <button class="btn btn-primary" data-act="fix">Sửa bài rồi nộp lại</button>
-      <button class="btn" data-act="keep">Giữ bản đã nộp để TA chấm</button>
-    </div>`}
+    ${panelHead("Tổng kết trước khi nộp")}
+    <section class="card">
+      <ul class="summary">${FIXTURE.ai.map(a => {
+        const c = RUBRIC[a.criterion];
+        const st = review[a.criterion];
+        const shown = st === "ignore" ? "Đã bỏ qua" : verdictChip(finalVerdict(a));
+        const who = st === "override" ? "bạn đổi" : st === "accept" ? "AI, bạn đồng ý" : st === "ignore" ? "" : "AI, chưa duyệt";
+        return `<li><b>${c.name}</b>: ${shown} <span class="muted">${who ? "(" + who + ")" : ""}</span></li>`;
+      }).join("")}</ul>
+      ${pending ? `<p class="muted">Còn ${pending} tiêu chí chưa duyệt.</p>` : ""}
+      ${submitted ? `<p role="status"><b>${submitted === "fix" ? "Bạn chọn sửa bài rồi nộp lại." : "Bạn chọn giữ bản đã nộp để TA chấm."}</b></p>
+        <button class="btn" data-act="undo-submit">Hoàn tác lựa chọn</button>` : `
+      <div class="row">
+        <button class="btn btn-primary" data-act="fix">Sửa bài rồi nộp lại</button>
+        <button class="btn" data-act="keep">Giữ bản đã nộp để TA chấm</button>
+      </div>`}
+    </section>
     <p><button class="btn" data-act="back">← Quay lại duyệt</button></p>`;
   highlight();
 }

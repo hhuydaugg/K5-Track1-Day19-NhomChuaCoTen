@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AI Tutor · Phương án B</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<!--
+THÔNG TIN KIỂM THỬ: OPTION B (ghi chú cho người điều phối, tester không nhìn thấy). Owner: Linh.
+- We expect the tester to: …
+- Watch for: …
+- Do not explain: …
+
+Màn hình 2 (tương tác then chốt) và màn hình 3 (kết quả + quyết định) dựng trong <aside id="option">.
+Dữ liệu và kết quả AI lấy từ FIXTURE (fixture.js), không tự viết dữ liệu riêng.
+Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần quay về index.html.
+-->
+<header class="topbar"><b>AI Tutor</b> · Phương án B <a class="btn" href="index.html">↺ Làm lại từ đầu</a></header>
+<div class="layout">
+  <main id="context" class="card"></main>
+  <aside id="option" class="card">
+    <p class="muted">TODO (Linh): dựng tương tác then chốt của phương án B ở đây.</p>
+  </aside>
+</div>
+<script src="fixture.js"></script>
+<script src="shared.js"></script>
+<script>
+renderContext(document.getElementById("context"));
+// Code riêng của phương án B viết dưới đây, đọc dữ liệu từ FIXTURE.ai và FIXTURE.rubric.
+</script>
+</body>
+</html>

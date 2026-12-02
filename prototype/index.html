@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AI Tutor · Kiểm tra bài trước khi nộp</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<!-- Màn hình 1: bối cảnh chung cho cả A/B/C. Owner: Huy. Không đặt nội dung riêng của option nào ở đây. -->
+<header class="topbar"><b>AI Tutor</b> · Kiểm tra bài trước khi nộp</header>
+<div class="wrap">
+  <section class="card">
+    <h1>Nhiệm vụ</h1>
+    <p id="task"></p>
+  </section>
+  <main id="context" class="card"></main>
+  <nav class="options" aria-label="Chọn phương án">
+    <a class="btn btn-primary" href="a.html">Thử phương án A</a>
+    <a class="btn btn-primary" href="b.html">Thử phương án B</a>
+    <a class="btn btn-primary" href="c.html">Thử phương án C</a>
+  </nav>
+</div>
+<script src="fixture.js"></script>
+<script src="shared.js"></script>
+<script>
+document.getElementById("task").textContent = FIXTURE.task;
+renderContext(document.getElementById("context"));
+</script>
+</body>
+</html>

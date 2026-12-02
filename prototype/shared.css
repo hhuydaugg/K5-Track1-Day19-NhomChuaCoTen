@@ -1,0 +1,28 @@
+/* Bộ giao diện dùng chung cho cả 3 option. Không option nào được tự đổi màu/phông riêng (Gate 4). Owner: Huy. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; background: #f4f5f7; }
+h1, h2, h3 { line-height: 1.25; margin: 1em 0 .4em; }
+h1 { font-size: 1.3rem; } h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
+
+.topbar { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #d9dce1; }
+.topbar .btn { margin-left: auto; }
+.wrap { max-width: 860px; margin: 20px auto; padding: 0 20px; }
+.layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; max-width: 1240px; margin: 20px auto; padding: 0 20px; align-items: start; }
+.card { background: #fff; border: 1px solid #d9dce1; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+.card > :first-child { margin-top: 0; }
+.muted { color: #555b66; font-size: .9rem; }
+.paper p { padding: 6px 8px; border-radius: 6px; }
+.mark { background: #fff4d6; outline: 2px solid #e0a800; }
+
+.btn { display: inline-block; padding: 8px 14px; border: 1px solid #b8bdc6; border-radius: 8px; background: #fff; color: #1a1a1a; font: inherit; text-decoration: none; cursor: pointer; }
+.btn:hover { background: #eef0f3; }
+.btn-primary { background: #1f4fd1; border-color: #1f4fd1; color: #fff; }
+.btn-primary:hover { background: #173da6; }
+.btn:focus-visible { outline: 3px solid #1f4fd1; outline-offset: 2px; }
+.options { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Nhãn kết quả và độ tin cậy, dùng chung cho cả A/B/C */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.badge-ok { background: #e3f5e8; color: #1b5e2b; }
+.badge-fail { background: #fde8e8; color: #9b1c1c; }
+.badge-unsure { background: #fff4d6; color: #7a4b00; }

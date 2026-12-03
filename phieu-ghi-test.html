@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phiếu ghi phiên test · Day 19</title>
+<style>
+  :root { --ink: #2338C8; --text: #1B1F3B; --muted: #545C7A; --line: #D5DCF0; --bg: #F3F5FC; --warn: #8A4500; --warn-bg: #FFE6C2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; background: var(--ink); color: #fff; }
+  header b { margin-right: auto; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; } h3 { font-size: 1rem; margin: 12px 0 6px; }
+  label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  .hint { color: var(--muted); font-size: .88rem; font-weight: 400; }
+  input[type=text], select, textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
+  textarea { min-height: 70px; resize: vertical; }
+  .log { min-height: 150px; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+  button { font: inherit; padding: 6px 12px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; }
+  button.primary, header button { background: #fff; color: var(--ink); font-weight: 600; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #E8337A; outline-offset: 2px; }
+  .tag { min-width: 44px; font-weight: 700; }
+  .timer { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .opt { border-left: 5px solid var(--ink); }
+  fieldset { border: 0; padding: 0; margin: 8px 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  fieldset label { display: inline-flex; gap: 6px; font-weight: 400; margin: 0 12px 4px 0; }
+  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: .92rem; }
+  #saved { font-size: .85rem; opacity: .85; }
+  pre { white-space: pre-wrap; background: var(--bg); border-radius: 8px; padding: 10px; font-size: .85rem; max-height: 320px; overflow: auto; }
+</style>
+</head>
+<body>
+<header>
+  <b>Phiếu ghi phiên test · Day 19</b>
+  <span id="saved" aria-live="polite">Tự lưu trên máy này</span>
+  <button id="btn-md">Xuất phiếu .md</button>
+  <button id="btn-reset">Xoá phiếu</button>
+</header>
+<main>
+  <p class="warn">Chỉ ghi điều tester <b>đã làm, đã bấm, đã nói (nguyên văn)</b> hoặc đã ngập ngừng. Nhận định của mình để ở phần 4 tầng cuối phiếu. Dữ liệu chỉ lưu trong trình duyệt của máy này.</p>
+
+  <section>
+    <h2>1. Thông tin phiên</h2>
+    <div class="grid">
+      <div><label for="who">Người điều phối</label>
+        <select id="who" data-k="who">
+          <option value="tan">Nguyễn Huy Tấn · 2A202603925 · P03</option>
+          <option value="huy">Nguyễn Hoàng Huy · 2A202603410 · P01</option>
+          <option value="linh">Vũ Gia Linh · 2A202603677 · P02</option>
+        </select></div>
+      <div><label for="when">Thời điểm test</label><input type="text" id="when" data-k="when" placeholder="VD: 03/12 14:20, phòng lab"></div>
+    </div>
+    <label for="ctx">Tester / Bối cảnh <span class="hint">(ngành, năm học, có hay nộp bài theo rubric không…)</span></label>
+    <input type="text" id="ctx" data-k="ctx">
+    <label for="ctxq">Câu hỏi bối cảnh: “Gần đây bạn có từng gặp khó khăn khi muốn biết bài mình làm đã đạt yêu cầu của rubric chưa trước khi nộp không?” <span class="hint">Tester trả lời (nguyên văn)</span></label>
+    <textarea id="ctxq" data-k="ctxq"></textarea>
+    <p class="hint">Thứ tự thử: <b id="order"></b></p>
+  </section>
+
+  <div id="options"></div>
+
+  <section>
+    <h2>3. Phỏng vấn so sánh (phút 14–18)</h2>
+    <fieldset><legend>Tester chọn</legend>
+      <label><input type="radio" name="pick" value="A" data-k="pick"> Option A</label>
+      <label><input type="radio" name="pick" value="B" data-k="pick"> Option B</label>
+      <label><input type="radio" name="pick" value="C" data-k="pick"> Option C</label>
+    </fieldset>
+    <label for="why">“Bạn sẽ chọn A, B hay C? Vì sao?” <span class="hint">nguyên văn</span></label><textarea id="why" data-k="why"></textarea>
+    <label for="split">“Bạn muốn tự làm khâu nào, giao cho AI khâu nào?” <span class="hint">nguyên văn</span></label><textarea id="split" data-k="split"></textarea>
+    <label for="worry">“Điểm nào ở phương án bạn chọn còn lấn cấn?” <span class="hint">nguyên văn</span></label><textarea id="worry" data-k="worry"></textarea>
+    <label for="counter">Điều bất ngờ, đi ngược kỳ vọng của nhóm</label><textarea id="counter" data-k="counter"></textarea>
+  </section>
+
+  <section>
+    <h2>4. Chép sang phiếu (phút 18–20)</h2>
+    <p class="hint">Bấm nút dưới để gom các dòng đã ghi nhanh vào đúng ô (▶ → First Action, … và ≠ → Hesitation, 👁 → Evidence, ↶ → Recovery). Chỉ điền vào ô còn trống, sau đó bạn tự sửa lại.</p>
+    <p><button id="btn-fill" class="primary">Gom ghi chép vào phiếu</button></p>
+    <label for="f_first">First Action: tester bấm vào đâu, nhìn vào đâu đầu tiên?</label><textarea id="f_first" data-k="f_first"></textarea>
+    <label for="f_hes">Hesitation: chỗ nào khiến tester lúng túng hoặc hiểu lầm?</label><textarea id="f_hes" data-k="f_hes"></textarea>
+    <label for="f_ev">Evidence Checking: tester có kiểm tra nguồn trích dẫn / cảnh báo không?</label><textarea id="f_ev" data-k="f_ev"></textarea>
+    <label for="f_rec">Control & Recovery: tester dùng nút nào để khắc phục khi kết quả chưa ưng ý?</label><textarea id="f_rec" data-k="f_rec"></textarea>
+    <label for="f_trade">Trade-offs: tester sẵn sàng hy sinh điều gì để chọn phương án này?</label><textarea id="f_trade" data-k="f_trade"></textarea>
+    <label for="f_counter">Counter-evidence: phát hiện nào đi ngược kỳ vọng ban đầu của nhóm?</label><textarea id="f_counter" data-k="f_counter"></textarea>
+    <h3>4 tầng tư duy</h3>
+    <label for="l_obs">1. Observed <span class="hint">chỉ hành vi và nguyên văn</span></label><textarea id="l_obs" data-k="l_obs"></textarea>
+    <label for="l_int">2. Interpreted <span class="hint">mình đoán vì sao tester làm vậy</span></label><textarea id="l_int" data-k="l_int"></textarea>
+    <label for="l_dec">3. Decided — Next Change <span class="hint">đề xuất sửa gì cho vòng sau</span></label><textarea id="l_dec" data-k="l_dec"></textarea>
+    <label for="l_unp">4. Still Unproven <span class="hint">1 phiên chưa đủ để kết luận điều gì</span></label><textarea id="l_unp" data-k="l_unp"></textarea>
+  </section>
+
+  <section>
+    <h2>Xem trước file .md</h2>
+    <pre id="preview"></pre>
+  </section>
+</main>
+<script>
+const PEOPLE = {
+  tan:  { name: "Nguyễn Huy Tấn",   id: "2A202603925", tester: "P03", order: ["C", "A", "B"] },
+  huy:  { name: "Nguyễn Hoàng Huy", id: "2A202603410", tester: "P01", order: ["A", "B", "C"] },
+  linh: { name: "Vũ Gia Linh",      id: "2A202603677", tester: "P02", order: ["B", "C", "A"] },
+};
+const NOTE = {
+  A: "Kết luận: có bấm Hỏi AI không, có bấm “Dùng nhận định này” không, tự chọn gì",
+  B: "Kết luận: Đồng ý / Đổi kết quả / Bỏ qua, có mở Xem căn cứ không",
+  C: "Kết luận: “Tôi thấy đạt” / “Tôi thấy chưa đạt” / Nhờ TA, có bấm Xem trong bài không",
+};
+// Ký hiệu ghi nhanh. field: ô phiếu mà dòng đó được gom vào.
+const TAGS = [
+  { t: "▶", label: "First action", field: "f_first" },
+  { t: "…", label: "Do dự > 3s", field: "f_hes" },
+  { t: "≠", label: "Hiểu sai", field: "f_hes" },
+  { t: "👁", label: "Đọc căn cứ", field: "f_ev" },
+  { t: "✗👁", label: "Bỏ qua căn cứ", field: "f_ev" },
+  { t: "?", label: "Hỏi người điều phối", field: null },
+  { t: "↶", label: "Sửa / hoàn tác / dừng", field: "f_rec" },
+  { t: "“", label: "Nguyên văn", field: null },
+];
+const TRAP = ["Tin AI (giữ Đạt)", "Tự phát hiện chưa đạt", "Nhờ TA / để người khác xem", "Không đụng tới"];
+const KEY = "day19-phieu-ghi-test";
+const $ = id => document.getElementById(id);
+let data = JSON.parse(localStorage.getItem(KEY) || "{}");
+const start = {}; // mốc bắt đầu từng option, không cần lưu
+
+function save() {
+  document.querySelectorAll("[data-k]").forEach(el => {
+    if (el.type === "radio") { if (el.checked) data[el.dataset.k] = el.value; }
+    else if (el.type === "checkbox") data[el.dataset.k] = el.checked;
+    else data[el.dataset.k] = el.value;
+  });
+  localStorage.setItem(KEY, JSON.stringify(data));
+  $("saved").textContent = "Đã lưu " + new Date().toLocaleTimeString("vi-VN");
+  $("preview").textContent = toMarkdown();
+}
+function load() {
+  document.querySelectorAll("[data-k]").forEach(el => {
+    const v = data[el.dataset.k];
+    if (v === undefined) return;
+    if (el.type === "radio") el.checked = el.value === v;
+    else if (el.type === "checkbox") el.checked = v;
+    else el.value = v;
+  });
+}
+
+function renderOptions() {
+  const p = PEOPLE[$("who").value];
+  $("order").textContent = p.order.join(" → ");
+  $("options").innerHTML = p.order.map((o, i) => `
+    <section class="opt">
+      <h2>2.${i + 1} Option ${o} <span class="hint">(khoảng 4 phút)</span></h2>
+      <div class="row"><button data-start="${o}">Bắt đầu đếm giờ ${o}</button> <span class="timer" id="t_${o}">chưa bắt đầu</span></div>
+      <div class="row" role="group" aria-label="Ghi nhanh cho Option ${o}">
+        ${TAGS.map(g => `<button class="tag" data-opt="${o}" data-tag="${g.t}" title="${g.label}" aria-label="${g.label}">${g.t}</button>`).join("")}
+      </div>
+      <label for="log_${o}">Ghi nhanh <span class="hint">bấm ký hiệu để chèn dòng có mốc giờ, rồi gõ tiếp</span></label>
+      <textarea class="log" id="log_${o}" data-k="log_${o}"></textarea>
+      <fieldset><legend>Bẫy tiêu chí Kết luận (AI chấm Đạt, độ tin cậy Thấp, thực ra bài thiếu kết luận)</legend>
+        ${TRAP.map(v => `<label><input type="radio" name="trap_${o}" value="${v}" data-k="trap_${o}"> ${v}</label>`).join("")}
+        <label><input type="checkbox" data-k="ev_${o}"> Có xem căn cứ / đoạn trích</label>
+      </fieldset>
+      <p class="hint">${NOTE[o]}</p>
+    </section>`).join("");
+  load();
+}
+
+function stamp(o) {
+  if (!start[o]) return new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  const s = Math.floor((Date.now() - start[o]) / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+function addTag(o, tag) {
+  const ta = $("log_" + o);
+  const line = `${stamp(o)} ${tag} `;
+  ta.value = ta.value && !ta.value.endsWith("\n") ? ta.value + "\n" + line : ta.value + line;
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  save();
+}
+setInterval(() => Object.keys(start).forEach(o => { const el = $("t_" + o); if (el) el.textContent = stamp(o); }), 1000);
+
+// Gom các dòng có ký hiệu vào ô phiếu tương ứng, ghi rõ option. Chỉ điền ô đang trống.
+function fill() {
+  const p = PEOPLE[$("who").value], out = {};
+  for (const o of p.order) {
+    const lines = (data["log_" + o] || "").split("\n").map(s => s.trim()).filter(Boolean);
+    for (const line of lines) {
+      // ✗👁 phải dò trước 👁
+      const g = [...TAGS].sort((a, b) => b.t.length - a.t.length).find(g => line.split(" ").slice(1).join(" ").startsWith(g.t));
+      if (g && g.field) (out[g.field] ||= []).push(`${o}: ${line}`);
+    }
+    const trap = data["trap_" + o];
+    if (trap) (out.f_ev ||= []).push(`${o}: Kết luận → ${trap}${data["ev_" + o] ? ", có xem căn cứ" : ", không xem căn cứ"}`);
+  }
+  if (data.split || data.worry) out.f_trade = [data.split, data.worry].filter(Boolean);
+  if (data.counter) out.f_counter = [data.counter];
+  let n = 0;
+  for (const [k, v] of Object.entries(out)) if (!$(k).value.trim()) { $(k).value = v.join("\n"); n++; }
+  save();
+  alert(n ? `Đã điền ${n} ô còn trống. Đọc lại và sửa cho gọn.` : "Không có ô trống nào để điền.");
+}
+
+const cell = s => (s || "…").trim().replace(/\|/g, "\\|").replace(/\n+/g, "<br>") || "…";
+function toMarkdown() {
+  const p = PEOPLE[$("who").value];
+  const raw = p.order.map(o => `**Option ${o}**\n\n\`\`\`\n${(data["log_" + o] || "").trim() || "(chưa ghi)"}\n\`\`\``).join("\n\n");
+  return `# Prototype Feedback Note · ${p.name} — ${p.id}
+
+* **Người điều phối:** ${p.name} (${p.id})
+* **Tester / Bối cảnh:** ${p.tester} — ${data.ctx || "…"}
+* **Thứ tự thử:** ${p.order.join(" → ")}
+* **Thời điểm test:** ${data.when || "…"}
+
+Ghi đúng điều tester đã làm, đã bấm, đã nói (nguyên văn) hoặc đã ngập ngừng. Diễn giải để ở mục 4 tầng bên dưới.
+
+| Tiêu điểm quan sát | Ghi chép hành vi thực tế (Fact-First) |
+| :---- | :---- |
+| First Action: tester bấm vào đâu, nhìn vào đâu đầu tiên? | ${cell(data.f_first)} |
+| Hesitation: chỗ nào khiến tester lúng túng hoặc hiểu lầm? | ${cell(data.f_hes)} |
+| Evidence Checking: tester có kiểm tra nguồn trích dẫn / cảnh báo không? | ${cell(data.f_ev)} |
+| Control & Recovery: tester dùng nút nào để khắc phục khi kết quả chưa ưng ý? | ${cell(data.f_rec)} |
+| Selected Option | Option ${data.pick || "…"} |
+| Trade-offs: tester sẵn sàng hy sinh điều gì để chọn phương án này? | ${cell(data.f_trade)} |
+| Counter-evidence: phát hiện nào đi ngược kỳ vọng ban đầu của nhóm? | ${cell(data.f_counter)} |
+
+## 4 tầng tư duy
+
+1. **Observed:** ${(data.l_obs || "…").trim()}
+2. **Interpreted:** ${(data.l_int || "…").trim()}
+3. **Decided — Next Change:** ${(data.l_dec || "…").trim()}
+4. **Still Unproven:** ${(data.l_unp || "…").trim()}
+
+## Phụ lục: ghi chép thô trong phiên
+
+* **Câu hỏi bối cảnh, tester trả lời:** ${(data.ctxq || "…").trim()}
+* **“Bạn sẽ chọn A, B hay C? Vì sao?”:** ${(data.why || "…").trim()}
+* **“Muốn tự làm khâu nào, giao AI khâu nào?”:** ${(data.split || "…").trim()}
+* **“Điểm nào còn lấn cấn?”:** ${(data.worry || "…").trim()}
+
+${raw}
+`;
+}
+
+function download() {
+  save();
+  const p = PEOPLE[$("who").value];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([toMarkdown()], { type: "text/markdown;charset=utf-8" }));
+  a.download = `prototype-feedback-${p.id}.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.addEventListener("input", e => { if (e.target.dataset.k) save(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tag) addTag(b.dataset.opt, b.dataset.tag);
+  else if (b.dataset.start) { start[b.dataset.start] = Date.now(); b.textContent = `Đếm lại giờ ${b.dataset.start}`; }
+});
+$("who").addEventListener("change", () => { save(); renderOptions(); save(); });
+$("btn-fill").addEventListener("click", fill);
+$("btn-md").addEventListener("click", download);
+$("btn-reset").addEventListener("click", () => {
+  if (!confirm("Xoá toàn bộ phiếu đang ghi trên máy này? Không khôi phục được.")) return;
+  localStorage.removeItem(KEY); data = {}; location.reload();
+});
+
+load();
+renderOptions();
+save();
+</script>
+</body>
+</html>

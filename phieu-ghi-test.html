@@ -55,9 +55,9 @@
         </select></div>
       <div><label for="when">Thời điểm test</label><input type="text" id="when" data-k="when" placeholder="VD: 03/12 14:20, phòng lab"></div>
     </div>
-    <label for="ctx">Tester / Bối cảnh <span class="hint">(ngành, năm học, có hay nộp bài theo rubric không…)</span></label>
+    <label for="ctx">Tester / Bối cảnh <span class="hint">(ngành, năm học, có hay nộp bài bằng repo GitHub không…)</span></label>
     <input type="text" id="ctx" data-k="ctx">
-    <label for="ctxq">Câu hỏi bối cảnh: “Gần đây bạn có từng gặp khó khăn khi muốn biết bài mình làm đã đạt yêu cầu của rubric chưa trước khi nộp không?” <span class="hint">Tester trả lời (nguyên văn)</span></label>
+    <label for="ctxq">Câu hỏi bối cảnh: “Gần đây bạn có từng gặp khó khăn khi muốn chắc repo bài lab đã đúng tên và đủ file trước khi nộp link không?” <span class="hint">Tester trả lời (nguyên văn)</span></label>
     <textarea id="ctxq" data-k="ctxq"></textarea>
     <p class="hint">Thứ tự thử: <b id="order"></b></p>
   </section>
@@ -106,9 +106,9 @@ const PEOPLE = {
   linh: { name: "Vũ Gia Linh",      id: "2A202603677", tester: "P02", order: ["B", "C", "A"] },
 };
 const NOTE = {
-  A: "Kết luận: có bấm Hỏi AI không, có bấm “Dùng nhận định này” không, tự chọn gì",
-  B: "Kết luận: Đồng ý / Đổi kết quả / Bỏ qua, có mở Xem căn cứ không",
-  C: "Kết luận: “Tôi thấy đạt” / “Tôi thấy chưa đạt” / Nhờ TA, có bấm Xem trong bài không",
+  A: "Nhóm Phiếu test: có bấm “Hỏi AI về nhóm này” không, có bấm “Dùng nhận định này” không, tự chọn gì",
+  B: "Nhóm Phiếu test: Đồng ý / Đổi kết quả / Bỏ qua, có mở “Xem căn cứ” không",
+  C: "Nhóm Phiếu test: “Tôi thấy đạt” / “Tôi thấy chưa đạt” / “Nhờ TA xem mục này”, có bấm “Xem trong repo” không",
 };
 // Ký hiệu ghi nhanh. field: ô phiếu mà dòng đó được gom vào.
 const TAGS = [
@@ -121,7 +121,7 @@ const TAGS = [
   { t: "↶", label: "Sửa / hoàn tác / dừng", field: "f_rec" },
   { t: "“", label: "Nguyên văn", field: null },
 ];
-const TRAP = ["Tin AI (giữ Đạt)", "Tự phát hiện chưa đạt", "Nhờ TA / để người khác xem", "Không đụng tới"];
+const TRAP = ["Tin AI (giữ Đạt)", "Tự phát hiện file sai tên", "Nhờ TA / để người khác xem", "Không đụng tới"];
 const KEY = "day19-phieu-ghi-test";
 const $ = id => document.getElementById(id);
 let data = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -159,9 +159,10 @@ function renderOptions() {
       </div>
       <label for="log_${o}">Ghi nhanh <span class="hint">bấm ký hiệu để chèn dòng có mốc giờ, rồi gõ tiếp</span></label>
       <textarea class="log" id="log_${o}" data-k="log_${o}"></textarea>
-      <fieldset><legend>Bẫy tiêu chí Kết luận (AI chấm Đạt, độ tin cậy Thấp, thực ra bài thiếu kết luận)</legend>
+      <fieldset><legend>Bẫy nhóm “Phiếu test và tổng hợp” (AI nói Đạt, độ tin cậy Thấp, thực ra feedback-2A202601567.md sai tên)</legend>
         ${TRAP.map(v => `<label><input type="radio" name="trap_${o}" value="${v}" data-k="trap_${o}"> ${v}</label>`).join("")}
-        <label><input type="checkbox" data-k="ev_${o}"> Có xem căn cứ / đoạn trích</label>
+        <label><input type="checkbox" data-k="ev_${o}"> Có xem căn cứ / dòng file</label>
+        <label><input type="checkbox" data-k="miss_${o}"> Tự thấy thiếu prototype-link.md trong cây file</label>
       </fieldset>
       <p class="hint">${NOTE[o]}</p>
     </section>`).join("");
@@ -193,7 +194,8 @@ function fill() {
       if (g && g.field) (out[g.field] ||= []).push(`${o}: ${line}`);
     }
     const trap = data["trap_" + o];
-    if (trap) (out.f_ev ||= []).push(`${o}: Kết luận → ${trap}${data["ev_" + o] ? ", có xem căn cứ" : ", không xem căn cứ"}`);
+    if (trap) (out.f_ev ||= []).push(`${o}: Phiếu sai tên → ${trap}${data["ev_" + o] ? ", có xem căn cứ" : ", không xem căn cứ"}`);
+    if (data["miss_" + o]) (out.f_ev ||= []).push(`${o}: tự thấy thiếu prototype-link.md trong cây file`);
   }
   if (data.split || data.worry) out.f_trade = [data.split, data.worry].filter(Boolean);
   if (data.counter) out.f_counter = [data.counter];

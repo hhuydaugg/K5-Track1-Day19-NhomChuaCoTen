@@ -1,6 +1,6 @@
 # Three-Option Design Sheet · Nhóm Chưa Có Tên
 
-> **Đổi hướng ngày 3/12 (nháp của Huy, nhóm xác nhận rồi xoá dòng này):** prototype chuyển từ "AI chấm bài theo rubric" sang "hệ thống nhận link repo GitHub bài lab và kiểm tra repo có đủ file bắt buộc". Hướng mới dựa trên Insight 3 ngày 17 (xem README mục 2). Phổ tự trị A/B/C giữ nguyên, chỉ đổi việc được kiểm.
+> **Đổi hướng ngày 3/12, trước khi test:** prototype chuyển từ "AI chấm bài theo rubric" sang "hệ thống nhận link repo GitHub bài lab và kiểm tra repo có đủ file bắt buộc". Hướng mới dựa trên Insight 3 ngày 17 (xem README mục 2). Phổ tự trị A/B/C giữ nguyên, chỉ đổi việc được kiểm.
 
 ## 1. Comparison Contract
 
@@ -46,8 +46,6 @@ Viết mà không nhắc tới màu sắc, bố cục hay câu chữ giao diện
 **Feedback & Data check:** prototype không lưu và không học từ phản hồi. Bản thật cần quyền đọc repo GitHub của nhóm, nên phải cho học viên thấy hệ thống đang đọc repo nào, chỉ đọc hay được ghi (C cần quyền ghi để tạo file), và có nút gỡ quyền.
 
 ## 3. Kịch bản test (Chặng 5)
-
-> Nháp, đã đổi theo hướng kiểm repo. Huy, Linh và Tấn soát câu dẫn dắt rồi xoá dòng này.
 
 * **Context Question:** “Gần đây bạn có từng gặp khó khăn khi muốn chắc repo bài lab đã đúng tên và đủ file trước khi nộp link không?”
   * Nếu tester kể chuyện cụ thể: nghe tối đa 2 phút, không hỏi sâu (hôm nay không phỏng vấn lại problem).

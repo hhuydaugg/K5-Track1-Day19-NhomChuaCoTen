@@ -12,7 +12,7 @@ Tài liệu: [Thiết kế 3 option](three-option-design-sheet.md) · [Link prot
 
 ## 2. Hypothesis Problem
 
-> **Đổi hướng ngày 3/12 (nháp của Huy, nhóm xác nhận rồi xoá dòng này).** Hypothesis chuyển sang Insight 3 của [Insight Summary ngày 17](https://github.com/hhuydaugg/K5-Track1-Day17-NhomChuaCoTen#insight-summary): nộp sai format hoặc cấu trúc vì hướng dẫn nộp bài không nhất quán. Insight 1–2 (không biết bài đã đủ tốt chưa) để lại cho vòng sau.
+> **Đổi hướng ngày 3/12, trước khi test:** Hypothesis ban đầu dựa trên Insight 1–2 (không biết bài đã đủ tốt chưa). Nhóm chuyển sang Insight 3 của [Insight Summary ngày 17](https://github.com/hhuydaugg/K5-Track1-Day17-NhomChuaCoTen#insight-summary): nộp sai format hoặc cấu trúc vì hướng dẫn nộp bài không nhất quán, vì đây là pain có hậu quả nặng nhất (gần như 0 điểm). Insight 1–2 để lại cho vòng sau.
 
 Khi **chuẩn bị nộp link repo bài lab trước hạn** *(Situation)*, **học viên nộp bài qua repo GitHub** *(User)* gặp khó khi **tự kiểm tra repo đã đúng tên và đủ file theo cấu trúc nộp bài chưa** *(Job)* bởi vì **hướng dẫn nộp bài trên LMS và README không nhất quán, còn tự dò bằng mắt hay nhờ AI chung chung thì dễ sót tên file** *(Barrier)*, dẫn đến **nộp sai tên repo hoặc thiếu file, bài không được chấm, gần như 0 điểm hoặc phải làm đơn xin nộp lại** *(Consequence)*.
 
@@ -47,15 +47,33 @@ Link công khai: xem [prototype-link.md](prototype-link.md).
 
 ## 5. Dữ liệu kiểm thử và bài học
 
-* **Phiên của Huy (P01):** … · [phiếu ghi](prototype-feedback-2A202603410.md)
-* **Phiên của Linh (P02):** … · [phiếu ghi](prototype-feedback-2A202603677.md)
-* **Phiên của Tấn (P03):** … · [phiếu ghi](prototype-feedback-2A202603925.md)
-* **Bảng tổng hợp 3 phiên:** [group-feedback-synthesis.md](group-feedback-synthesis.md)
-* **Next Change:** …
-* **Still Unproven:** …
+* **Phiên của Huy (P01, thử A → B → C):** tự thấy thiếu `prototype-link.md` ở cả ba phương án, nhưng giữ Đạt cho phiếu sai tên dù đã mở căn cứ. Hiểu lầm C tự điền nội dung file. Chọn C, muốn AI làm hết kể cả kiểm nội dung. · [phiếu ghi](prototype-feedback-2A202603410.md)
+* **Phiên của Linh (P02, thử B → C → A):** nhìn trích dẫn, cảnh báo và “khá tin tưởng”. Hiểu lầm C tự sửa nội dung file. Chọn C: “tôi sẽ chọn C vì nó tự làm tất cả việc như tên, file yêu cầu cần nộp”. · [phiếu ghi](prototype-feedback-2A202603677.md)
+* **Phiên của Tấn (P03, thử B → C → A):** ở B đồng ý hết, không xem căn cứ; ở C chọn “Tôi thấy đạt” cho mục độ tin cậy Thấp; ở A không thấy nút “Hỏi AI”. Chọn C. · [phiếu ghi](prototype-feedback-2A202603925.md)
+* **Bảng tổng hợp 3 phiên:** [group-feedback-synthesis.md](group-feedback-synthesis.md). Ba điểm lặp lại:
+  * Cả 3 chọn C, dù C ở vị trí thử khác nhau.
+  * Nhận định cố ý sai của AI (phiếu đặt sai tên, độ tin cậy Thấp) lọt qua ở P01 và P03.
+  * Hai người tưởng C sửa nội dung file; không ai dùng nút sửa tại chỗ.
+* **Kết luận:** với Hypothesis Problem này, nhóm đã thử ba hướng giải quyết đối lập. Người dùng thực tế đều chọn giao việc kiểm repo cho AI (C), và gặp trở ngại ở chỗ nhận định sai của AI có nhãn độ tin cậy Thấp nhưng không ai kiểm lại. Vì vậy ở vòng sau nhóm sẽ làm Next Change bên dưới.
+* **Next Change:** ở mục AI có độ tin cậy Thấp, hiện ngay trong thẻ tên file yêu cầu đặt cạnh tên file đang có trong repo, tô phần khác nhau, và người dùng phải xác nhận đã đối chiếu rồi mới chọn được Đạt. Áp dụng cho cả A, B, C qua khung trả lời AI dùng chung.
+* **Still Unproven:**
+  * Cách hiện mới có giúp người dùng tự phát hiện file sai tên không.
+  * Người dùng có còn chọn C khi dùng repo thật và phải cấp quyền ghi cho AI không.
+  * Nhu cầu để AI kiểm cả nội dung file có phổ biến không.
+  * Ba phiên ngắn với học viên cùng khoá chưa đủ để nói giải pháp đã được chứng minh.
 
 ## 6. AI Support Log
 
-…
+* **Công cụ:** cả 3 thành viên dùng Claude Code. Huy dùng thêm Figma qua Claude Code để thiết kế giao diện.
+* **AI hỗ trợ:**
+  * Đọc đề và chia việc.
+  * Dựng khung repo và code prototype A/B/C, thiết kế lại giao diện trên Figma.
+  * Nháp design sheet và kịch bản test.
+  * Chép và chuốt phiếu ghi, nháp 4 tầng tư duy, tổng hợp 3 phiên.
+* **Chỗ AI sai hoặc hời hợt mà nhóm đã sửa:**
+  * Lỗi giao diện chỉ thấy khi chụp màn hình hoặc bấm thử: nhãn chip bị đổi thành chữ “Nhãn”, nhãn độ tin cậy trùng màu nền, câu trả lời AI nằm khuất dưới cột phải. Đã sửa cả ba.
+  * Nhãn “Đạt / Chưa đạt” còn sót từ lúc chấm bài theo rubric. AI đề xuất đổi, nhóm quyết định giữ.
+  * Phiếu ghi gốc trộn nhận xét vào phần ghi sự thật; khi chuốt câu đã tách nhận xét sang tầng diễn giải.
+* **Nguyên tắc:** phiếu ghi hành vi do người điều phối tự ghi; AI không bịa câu nói hay hành vi của tester.
 
 Chi tiết: [ai-support-log.md](ai-support-log.md)

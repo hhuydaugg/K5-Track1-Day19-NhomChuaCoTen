@@ -35,7 +35,10 @@ Link công khai: xem [prototype-link.md](prototype-link.md).
 
 ### Nguyễn Hoàng Huy — 2A202603410 (Option A, test với P01)
 
-…
+* **Option phụ trách:** quyết định tôi cân nhắc nhiều nhất ở Option A là để người dùng giữ quyền quyết định cuối cùng trước mọi nhận định và góp ý của AI. Tôi cho rằng con người nên là chốt chặn cuối cùng, không để AI tự quyết mọi việc.
+* **Human–AI Decision Table:** tôi giải thích được lý do thiết kế ở hai trụ cột Expectation và Role & Agency mà không cần mở lại tài liệu.
+* **Kiểm thử:** trong phiên test với P01, tôi tuân thủ quy tắc điều phối của đề: không mớm lời, chỉ đưa bối cảnh của prototype rồi để tester tự thử.
+* **Dùng AI:** tôi nhờ AI tổng hợp tài liệu các phiên test và chuốt câu văn khi điền nội dung bài lab.
 
 ### Vũ Gia Linh — 2A202603677 (Option B, test với P02)
 

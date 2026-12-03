@@ -43,7 +43,13 @@ Link công khai: xem [prototype-link.md](prototype-link.md).
 
 ### Nguyễn Huy Tấn — 2A202603925 (Option C, test với P03)
 
-…
+* **Option phụ trách:** Option C, mức tự trị cao. AI tự kiểm repo mỗi lần học viên dán link hoặc push. AI chỉ tạo file thiếu khi học viên bấm Áp dụng. Mục AI không chắc thì để học viên tự quyết hoặc nhờ TA. AI không bao giờ tự nộp link. Mình dựng `prototype/c.html`: AI tự chạy khi mở trang, có nút Dừng; tạo file có Xem trước / Áp dụng / Bỏ qua / Hoàn tác; mục độ tin cậy Thấp có ba lựa chọn “Tôi thấy đạt / chưa đạt / Nhờ TA xem”. Mình viết thêm ghi chú điều phối We expect / Watch for / Do not explain. Code HTML/JS nhờ Claude Code viết theo cơ chế mình mô tả. Mình chốt cơ chế, bấm thử và chỉnh lại. Huy build lại giao diện theo Figma, giữ nguyên logic của C.
+* **Human–AI Decision Table:** mình viết cột C và ghép 3 cột thành bảng ở Chặng 3. Ở C, mình chia Act / Ask / Don't Act theo hậu quả khi AI sai:
+  * **Act:** AI tự kiểm và tự ghi kết quả nhóm có độ tin cậy Cao, vì sai thì học viên vẫn thấy và đổi lại được.
+  * **Ask:** tạo hoặc đổi tên file trong repo phải bấm Áp dụng, vì repo là của cả nhóm, sửa nhầm có thể đè file của người khác.
+  * **Don't Act:** AI không tự kết luận mục độ tin cậy Thấp và không tự nộp link, vì hai việc này ảnh hưởng thẳng tới điểm.
+* **Kiểm thử:** mình điều phối phiên với P03. P03 tự chọn thứ tự B → C → A và cuối cùng chọn Option C. Phát hiện quan trọng nhất: P03 tin AI ở cả B và C. Ở B, P03 đồng ý mọi nhận định mà không xem căn cứ. Ở C, P03 chọn “Tôi thấy đạt” ở mục độ tin cậy Thấp rồi nộp luôn, nên không phát hiện file `feedback-2A202601567.md` đặt sai tên. Nhãn độ tin cậy hiện tại chưa đủ để kéo người dùng kiểm lại.
+* **Hỗ trợ đồng đội:** mình viết nháp kịch bản test Chặng 5 (Context Question, Outcome Task, bảng 7 hành vi). Mình dựng trang [phiếu ghi phiên test](phieu-ghi-test.html) để cả nhóm ghi khi điều phối. Mình bấm thử chéo Option A và B ở Chặng 4. Mình phụ trách bảng tổng hợp 3 phiên ([group-feedback-synthesis.md](group-feedback-synthesis.md)).
 
 ## 5. Dữ liệu kiểm thử và bài học
 

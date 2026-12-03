@@ -39,7 +39,10 @@ Link công khai: xem [prototype-link.md](prototype-link.md).
 
 ### Vũ Gia Linh — 2A202603677 (Option B, test với P02)
 
-…
+* **Option phụ trách:** Mình đã xem xét cách AI hỗ trợ kiểm tra repository và các yêu cầu cần nộp. Mình muốn AI hỗ trợ đọc, rà soát và phát hiện những phần còn thiếu.
+* **Human–AI Decision Table:** Cột B: Mình cho AI đọc file, kiểm tra tên, định dạng và các file cần nộp. Nếu thiếu thông tin thì AI phải hỏi lại. Không được tự ý sửa hoặc xóa file khi chưa có sự đồng ý, vì mình vẫn muốn kiểm soát thay đổi.
+* **Kiểm thử:** Điều phối phiên với P02. Phát hiện quan trọng nhất là người dùng muốn AI tự động kiểm tra toàn bộ yêu cầu để đỡ mất thời gian, nhưng cũng dễ hiểu nhầm rằng AI có thể tự sửa nội dung file.
+* **Hỗ trợ đồng đội:** Mình giúp kiểm tra chéo.
 
 ### Nguyễn Huy Tấn — 2A202603925 (Option C, test với P03)
 

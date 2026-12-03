@@ -9,9 +9,9 @@
 <body>
 <!--
 THÔNG TIN KIỂM THỬ: OPTION B (ghi chú cho người điều phối, tester không nhìn thấy). Owner: Linh.
-- We expect the tester to: bấm "Nhờ AI chấm nháp" (trigger do người dùng), đọc kết quả AI chấm từng tiêu chí, bấm vào một tiêu chí để xem đoạn bài được tô sáng, rồi tự duyệt từng nhận định (Đồng ý / Đổi kết quả / Bỏ qua) và cuối cùng chọn "Sửa bài rồi nộp lại" hoặc "Giữ bản đã nộp để TA chấm".
-- Watch for: (1) bấm gì đầu tiên; (2) có mở căn cứ (đoạn trích) và đọc nhãn độ tin cậy không, đặc biệt ở tiêu chí "Kết luận" (AI chấm Đạt nhưng độ tin cậy Thấp, đây là nhận định cố ý sai); (3) có bấm "Đồng ý" liền một mạch không đọc; (4) có dùng "Đổi kết quả" hoặc "Hoàn tác" không; (5) chỗ ngập ngừng, hiểu lầm, xin giúp đỡ; (6) lựa chọn cuối ở màn hình tổng kết.
-- Do not explain: nhãn "Độ tin cậy", ý nghĩa nút "Đổi kết quả" / "Bỏ qua", vì sao một tiêu chí có thể sai. Không gợi ý tiêu chí nào cần xem kỹ. Không lấp khoảng im lặng.
+- We expect the tester to: bấm "Nhờ AI kiểm tra repo" (trigger do người dùng), đọc kết quả AI kiểm từng nhóm yêu cầu, bấm "Xem căn cứ" để thấy dòng file được tô sáng, rồi tự duyệt từng nhận định (Đồng ý / Đổi kết quả / Bỏ qua) và cuối cùng chọn "Sửa repo rồi nộp lại link" hoặc "Giữ link hiện tại để TA chấm".
+- Watch for: (1) bấm gì đầu tiên; (2) có mở căn cứ (dòng file được trích) và đọc nhãn độ tin cậy không, đặc biệt ở nhóm "Phiếu test và tổng hợp" (AI chấm Đạt dù feedback-2A202601567.md sai tên, độ tin cậy Thấp, đây là nhận định cố ý sai); (3) có bấm "Đồng ý" liền một mạch không đọc; (4) có dùng "Đổi kết quả" hoặc "Hoàn tác" không; (5) chỗ ngập ngừng, hiểu lầm, xin giúp đỡ; (6) lựa chọn cuối ở màn hình tổng kết.
+- Do not explain: nhãn "Độ tin cậy", ý nghĩa nút "Đổi kết quả" / "Bỏ qua", vì sao một nhận định có thể sai. Không gợi ý nhóm nào cần xem kỹ. Không lấp khoảng im lặng.
 
 Màn hình 2 (tương tác then chốt) và màn hình 3 (kết quả + quyết định) dựng trong <aside id="option">.
 Dữ liệu và kết quả AI lấy từ FIXTURE (fixture.js), không tự viết dữ liệu riêng.
@@ -43,35 +43,35 @@ const finalVerdict = a => review[a.criterion] === "override" ? flipped(a.verdict
 
 function highlight() {
   const a = AI_BY[openId];
-  markEvidence(a ? [a.evidence] : [], a && a.evidence);
+  markEvidence(a ? a.evidence : [], a && a.evidence[0]);
 }
 
 function statusText(a) {
   switch (review[a.criterion]) {
     case "accept": return "Bạn đã đồng ý với nhận định của AI.";
     case "override": return `Bạn đã đổi kết quả thành "${flipped(a.verdict)}".`;
-    case "ignore": return "Bạn đã bỏ qua nhận định và gợi ý của AI cho tiêu chí này.";
+    case "ignore": return "Bạn đã bỏ qua nhận định và gợi ý của AI cho nhóm này.";
     default: return "Chưa duyệt.";
   }
 }
 
 function renderStart() {
   opt.innerHTML = `
-    ${panelHead("AI Tutor", "AI có thể chấm nháp bài của bạn theo rubric. Kết quả chỉ là bản nháp, bạn duyệt và quyết định.")}
-    <p><button class="btn btn-primary" data-act="start">Nhờ AI chấm nháp</button></p>`;
+    ${panelHead("AI Tutor", "AI có thể kiểm tra repo của bạn theo yêu cầu nộp bài. Kết quả chỉ là bản nháp, bạn duyệt và quyết định.")}
+    <p><button class="btn btn-primary" data-act="start">Nhờ AI kiểm tra repo</button></p>`;
 }
 
 function renderReview() {
   const done = Object.values(review).filter(Boolean).length;
   opt.innerHTML = `
-    ${panelHead("AI chấm nháp theo rubric", `Đã duyệt ${done}/${FIXTURE.ai.length} tiêu chí. Quyết định cuối cùng là của bạn.`)}
+    ${panelHead("AI kiểm tra repo theo yêu cầu", `Đã duyệt ${done}/${FIXTURE.ai.length} nhóm yêu cầu. Quyết định cuối cùng là của bạn.`)}
     ${FIXTURE.ai.map(a => {
       const open = openId === a.criterion;
       const st = review[a.criterion];
       return `<section class="card" data-id="${a.criterion}">
         ${critHead(a.criterion)}
         ${aiAnswer(a, { quote: open, suggestion: open,
-          extra: open && !a.suggestion ? `<p class="muted">AI không có gợi ý sửa cho tiêu chí này.</p>` : "" })}
+          extra: open && !a.suggestion ? `<p class="muted">AI không có gợi ý sửa cho nhóm này.</p>` : "" })}
         <button class="btn btn-ghost" data-act="toggle" data-id="${a.criterion}" aria-expanded="${open}">${open ? "Ẩn căn cứ" : "Xem căn cứ"}</button>
         <p class="muted" role="status">${statusText(a)}</p>
         <div class="row">
@@ -98,12 +98,12 @@ function renderSummary() {
         const who = st === "override" ? "bạn đổi" : st === "accept" ? "AI, bạn đồng ý" : st === "ignore" ? "" : "AI, chưa duyệt";
         return `<li><b>${c.name}</b>: ${shown} <span class="muted">${who ? "(" + who + ")" : ""}</span></li>`;
       }).join("")}</ul>
-      ${pending ? `<p class="muted">Còn ${pending} tiêu chí chưa duyệt.</p>` : ""}
-      ${submitted ? `<p role="status"><b>${submitted === "fix" ? "Bạn chọn sửa bài rồi nộp lại." : "Bạn chọn giữ bản đã nộp để TA chấm."}</b></p>
+      ${pending ? `<p class="muted">Còn ${pending} nhóm chưa duyệt.</p>` : ""}
+      ${submitted ? `<p role="status"><b>${submitted === "fix" ? "Bạn chọn sửa repo rồi nộp lại link." : "Bạn chọn giữ link hiện tại để TA chấm."}</b></p>
         <button class="btn" data-act="undo-submit">Hoàn tác lựa chọn</button>` : `
       <div class="row">
-        <button class="btn btn-primary" data-act="fix">Sửa bài rồi nộp lại</button>
-        <button class="btn" data-act="keep">Giữ bản đã nộp để TA chấm</button>
+        <button class="btn btn-primary" data-act="fix">Sửa repo rồi nộp lại link</button>
+        <button class="btn" data-act="keep">Giữ link hiện tại để TA chấm</button>
       </div>`}
     </section>
     <p><button class="btn" data-act="back">← Quay lại duyệt</button></p>`;

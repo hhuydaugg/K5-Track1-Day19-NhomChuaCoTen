@@ -12,22 +12,22 @@ Tài liệu: [Thiết kế 3 option](three-option-design-sheet.md) · [Link prot
 
 ## 2. Hypothesis Problem
 
-> **Nháp của Huy để đọc ở Chặng 1, nhóm sửa và chốt rồi xoá dòng này.** Dựa trên Insight 1 và 2 của [Insight Summary ngày 17](https://github.com/hhuydaugg/K5-Track1-Day17-NhomChuaCoTen#insight-summary). Insight 3 (sai format nộp bài) để ngoài, vì đó là một problem khác.
+> **Đổi hướng ngày 3/12 (nháp của Huy, nhóm xác nhận rồi xoá dòng này).** Hypothesis chuyển sang Insight 3 của [Insight Summary ngày 17](https://github.com/hhuydaugg/K5-Track1-Day17-NhomChuaCoTen#insight-summary): nộp sai format hoặc cấu trúc vì hướng dẫn nộp bài không nhất quán. Insight 1–2 (không biết bài đã đủ tốt chưa) để lại cho vòng sau.
 
-Khi **vừa làm xong một bài có tính điểm và còn ít thời gian trước hạn nộp** *(Situation)*, **học viên đã hiểu đề nhưng chưa chắc bài mình đạt yêu cầu** *(User)* gặp khó khi **tự biết bài đã đạt từng tiêu chí của rubric hay chưa** *(Job)* bởi vì **họ không hình dung được một bài “đạt” trông thế nào, còn các cách kiểm tra hiện có (hỏi bạn, hỏi AI) không trả lời được câu này đủ sớm** *(Barrier)*, dẫn đến **nộp bài trong trạng thái không chắc chắn, hoặc phát hiện lỗi khi đã quá muộn để sửa, và bị trừ điểm đúng ở chỗ đã nghi ngờ** *(Consequence)*.
+Khi **chuẩn bị nộp link repo bài lab trước hạn** *(Situation)*, **học viên nộp bài qua repo GitHub** *(User)* gặp khó khi **tự kiểm tra repo đã đúng tên và đủ file theo cấu trúc nộp bài chưa** *(Job)* bởi vì **hướng dẫn nộp bài trên LMS và README không nhất quán, còn tự dò bằng mắt hay nhờ AI chung chung thì dễ sót tên file** *(Barrier)*, dẫn đến **nộp sai tên repo hoặc thiếu file, bài không được chấm, gần như 0 điểm hoặc phải làm đơn xin nộp lại** *(Consequence)*.
 
 * **Bằng chứng từ Insight Summary ngày 17:**
-  * P03: *“Bạn ấy sẽ nói là tầm tạm hoặc cũng được… nhưng mà tại vì bạn ấy cũng chưa làm xong nên là cũng không có chắc.”* P03 bị trừ điểm đúng ở phần ví dụ đã nghi ngờ.
-  * P02: *“Nếu sửa prompt thì mình phải chạy lại file test, mà quá trình đó mất khoảng 40–50 phút. Vì vậy mình quyết định giữ nguyên.”*
-* **Ẩn số then chốt buổi test cần trả lời:** khi biết bài chưa đạt ở đâu, học viên muốn tự đánh giá hay để AI đánh giá? Học viên có kiểm lại căn cứ khi AI nói sai hoặc không chắc không?
+  * P01: *“Nếu nộp sai form thì không được chấm, dẫn đến kết quả không tốt và hầu như là 0 điểm.”* Ở bài LP 1, P01 đặt sai tên repo và phải gửi đơn xin chương trình tạo lại repo.
+  * P02 kiểm tra “còn thiếu file nào không, tên file đã đúng chưa” sau mỗi checkpoint, bằng agent và bằng tay.
+* **Ẩn số then chốt buổi test cần trả lời:** khi kiểm repo, học viên muốn tự đối chiếu hay để AI tự kiểm mỗi lần push? Khi AI nói “Đạt” nhưng không chắc (file đặt sai tên), học viên có tự kiểm lại tên file không?
 
 ## 3. Three Solution Options
 
 | Option | Cơ chế (1–2 câu) | Người phụ trách | Prototype |
 | :---- | :---- | :---- | :---- |
-| A | Học viên tự đối chiếu bài với checklist theo rubric; AI chỉ trả lời khi học viên bấm "Hỏi AI" ở một tiêu chí. | Nguyễn Hoàng Huy | [a.html](prototype/a.html) |
-| B | Học viên bấm gọi AI chấm nháp toàn bộ rubric; AI trích căn cứ, gắn độ tin cậy và gợi ý sửa; học viên duyệt từng nhận định rồi tự quyết định nộp. | Vũ Gia Linh | [b.html](prototype/b.html) |
-| C | AI tự kiểm tra cả bài khi bài được lưu nháp và tự đánh dấu chỗ chưa đạt; chỉ sửa bài khi học viên bấm Áp dụng, để học viên tự quyết hoặc nhờ TA ở tiêu chí AI không chắc, và không bao giờ tự nộp. | Nguyễn Huy Tấn | [c.html](prototype/c.html) |
+| A | Học viên tự đối chiếu cây file của repo với checklist yêu cầu nộp bài; AI chỉ trả lời khi học viên bấm "Hỏi AI" ở một nhóm yêu cầu. | Nguyễn Hoàng Huy | [a.html](prototype/a.html) |
+| B | Học viên bấm cho AI kiểm cả repo; AI chỉ ra file thiếu hoặc sai tên, gắn độ tin cậy và gợi ý sửa; học viên duyệt từng nhận định rồi tự quyết định nộp link. | Vũ Gia Linh | [b.html](prototype/b.html) |
+| C | AI tự kiểm repo mỗi lần học viên dán link hoặc push và tự đánh dấu file thiếu hoặc sai tên; chỉ tạo file khi học viên bấm Áp dụng, để học viên tự quyết hoặc nhờ TA ở mục AI không chắc, và không bao giờ tự nộp link. | Nguyễn Huy Tấn | [c.html](prototype/c.html) |
 
 Link công khai: xem [prototype-link.md](prototype-link.md).
 

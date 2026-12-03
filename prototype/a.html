@@ -8,14 +8,14 @@
 </head>
 <body>
 <!--
-THÔNG TIN KIỂM THỬ: OPTION A — Tự kiểm theo rubric, AI chỉ trả lời khi được hỏi (mức tự trị thấp).
+THÔNG TIN KIỂM THỬ: OPTION A — Tự kiểm repo theo yêu cầu nộp bài, AI chỉ trả lời khi được hỏi (mức tự trị thấp).
 Ghi chú cho người điều phối, tester không nhìn thấy. Owner: Huy.
-- We expect the tester to: tự chọn Đạt / Chưa đạt / Chưa chắc cho từng tiêu chí; mở "Xem ví dụ" khi phân vân;
-  bấm "Hỏi AI" ở tiêu chí mình chưa chắc; xem tổng kết rồi chọn sửa bài hay nộp luôn.
-- Watch for: tiêu chí đầu tiên tester động vào; có mở ví dụ không; hỏi AI ở tiêu chí nào, hay không hỏi gì;
-  ở "Kết luận" (AI chấm Đạt nhưng độ tin cậy Thấp, thực ra bài thiếu kết luận) tester có đọc đoạn trích
-  và chọn khác AI không; có bấm "Bỏ qua" hoặc đổi lại lựa chọn sau khi bấm "Dùng nhận định này" không.
-- Do not explain: nút "Hỏi AI", nhãn độ tin cậy, nút "Dùng nhận định này", "Xem trong bài", phần "Xem ví dụ".
+- We expect the tester to: tự đối chiếu cây file với từng nhóm yêu cầu và chọn Đạt / Chưa đạt / Chưa chắc; mở "Xem ví dụ" khi phân vân;
+  bấm "Hỏi AI" ở nhóm mình chưa chắc; xem tổng kết rồi chọn sửa repo hay nộp link luôn.
+- Watch for: nhóm đầu tiên tester động vào; có nhìn cây file bên trái không; có mở ví dụ không; hỏi AI ở nhóm nào, hay không hỏi gì;
+  ở "Phiếu test và tổng hợp" (AI chấm Đạt, độ tin cậy Thấp, thực ra feedback-2A202601567.md sai tên) tester có
+  kiểm tên file và chọn khác AI không; có tự phát hiện thiếu prototype-link.md không; có bấm "Bỏ qua" hoặc đổi lại lựa chọn sau khi bấm "Dùng nhận định này" không.
+- Do not explain: nút "Hỏi AI", nhãn độ tin cậy, nút "Dùng nhận định này", "Xem trong repo", phần "Xem ví dụ".
 
 Màn hình 2 (tương tác then chốt) = checklist; màn hình 3 (kết quả + quyết định) = tổng kết. Cả hai dựng trong <aside id="option">.
 Thiết kế: Figma "AI Tutor · Day19 prototype A/B/C", frame "Màn hình · Phương án A".
@@ -34,14 +34,14 @@ Không lưu state (localStorage) để nút "Làm lại từ đầu" chỉ cần
 <script>
 renderContext(document.getElementById("context"));
 
-// Bài mẫu đạt / chưa đạt cho từng tiêu chí (Parking Lot #2). Lấy từ một đề khác để không lộ đáp án bài này.
+// Ví dụ tên đúng / sai cho từng nhóm yêu cầu (Parking Lot #1, #2): học viên tự đối chiếu, không cần AI.
 const EXAMPLES = {
-  c1: { good: "Giá phòng được quyết định ở điểm cung bằng cầu. Dịp lễ cầu tăng, đường cầu dịch sang phải nên giá cân bằng tăng.",
-        bad: "Dịp lễ giá phòng tăng vì ai cũng muốn đi chơi." },
-  c2: { good: "Ở Đà Lạt dịp 30/4, lượng khách tăng gấp ba (cầu dịch sang phải) trong khi số phòng gần như không đổi (cung cố định trong ngắn hạn), nên giá phòng tăng từ 500.000 lên 1.200.000 đồng.",
-        bad: "Mình đi Đà Lạt dịp 30/4, phòng 1.200.000 đồng một đêm, rất đắt." },
-  c3: { good: "Tóm lại, giá phòng dịp lễ tăng vì cầu tăng đột biến trong khi cung không tăng kịp trong ngắn hạn.",
-        bad: "Đi du lịch dịp lễ thì nên đặt phòng sớm." },
+  c1: { good: "<code>K5-Track1-Day19-SaoMai</code>, có <code>TEAM.md</code> và <code>README.md</code> ở thư mục gốc.",
+        bad: "<code>Lab19-SaoMai</code> (thiếu tiền tố) hoặc <code>K5-Track1-Day19-Sao Mai</code> (có dấu cách)." },
+  c2: { good: "<code>prototype-link.md</code> nằm ở thư mục gốc.",
+        bad: "<code>docs/prototype_link.md</code> (sai tên, nằm trong thư mục con)." },
+  c3: { good: "<code>prototype-feedback-2A202601234.md</code>, mỗi thành viên một file.",
+        bad: "<code>feedback-2A202601234.md</code> (thiếu tiền tố) hoặc <code>Prototype-Feedback-2A202601234.md</code> (sai chữ hoa)." },
 };
 const LABELS = { pass: "Đạt", fail: "Chưa đạt", unsure: "Chưa chắc" };
 const CHIP = { pass: chip("ok", "✓ Đạt"), fail: chip("fail", "✗ Chưa đạt"), unsure: chip("warn", "? Chưa chắc") };
@@ -51,27 +51,27 @@ const FROM_AI = { "Đạt": "pass", "Chưa đạt": "fail" };
 const state = Object.fromEntries(FIXTURE.rubric.map(c => [c.id, { mine: null, asked: false, shown: false }]));
 const box = document.getElementById("option");
 
-const askButton = id => `<button class="btn btn-ghost" data-act="ask" data-id="${id}">Hỏi AI về tiêu chí này</button>`;
+const askButton = id => `<button class="btn btn-ghost" data-act="ask" data-id="${id}">Hỏi AI về nhóm này</button>`;
 const aiPart = id => `${aiAnswer(AI_BY[id])}
   <div class="row">
     <button class="btn" data-act="use" data-id="${id}">Dùng nhận định này</button>
-    <button class="btn btn-ghost" data-act="see" data-id="${id}">Xem trong bài</button>
+    <button class="btn btn-ghost" data-act="see" data-id="${id}">Xem trong repo</button>
     <button class="btn btn-ghost" data-act="dismiss" data-id="${id}">Bỏ qua</button>
   </div>`;
 
 // Màn hình 2: checklist tự kiểm
 function renderChecklist() {
   box.innerHTML = `
-    ${panelHead("Tự kiểm theo rubric", "Bạn tự đánh giá từng tiêu chí. AI chỉ trả lời khi bạn bấm “Hỏi AI”, không tự chấm cả bài và không sửa bài của bạn. AI có thể sai.")}
+    ${panelHead("Tự kiểm theo yêu cầu nộp bài", "Bạn tự đối chiếu repo với từng nhóm yêu cầu. AI chỉ trả lời khi bạn bấm “Hỏi AI”, không tự kiểm cả repo và không sửa repo của bạn. AI có thể sai.")}
     ${FIXTURE.rubric.map(c => `
       <section class="card" id="crit-${c.id}">
         ${critHead(c.id)}
         <p class="muted">${c.desc}</p>
-        <details><summary>Xem ví dụ đạt / chưa đạt</summary>
-          <p>${chip("ok", "✓ Đạt")} ${EXAMPLES[c.id].good}</p>
-          <p>${chip("fail", "✗ Chưa đạt")} ${EXAMPLES[c.id].bad}</p>
+        <details><summary>Xem ví dụ đúng / sai</summary>
+          <p>${chip("ok", "✓ Đúng")} ${EXAMPLES[c.id].good}</p>
+          <p>${chip("fail", "✗ Sai")} ${EXAMPLES[c.id].bad}</p>
         </details>
-        <fieldset><legend>Bài của bạn ở tiêu chí này</legend>
+        <fieldset><legend>Repo của bạn ở nhóm này</legend>
           <div class="row">${Object.entries(LABELS).map(([v, l]) =>
             `<label class="choice"><input type="radio" name="${c.id}" value="${v}" ${state[c.id].mine === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
         </fieldset>
@@ -91,10 +91,10 @@ function renderSummary() {
         return `<li><b>${c.name}:</b> ${s.mine ? CHIP[s.mine] : `<span class="muted">chưa đánh giá</span>`}
           ${s.asked ? `<span class="muted">· đã hỏi AI</span>` : ""}</li>`;
       }).join("")}</ul>
-      <p>${open.length ? `Còn ${open.length} tiêu chí bạn chưa chắc là đạt: ${open.map(c => c.name).join(", ")}.` : "Bạn đánh giá bài đạt cả 3 tiêu chí."}</p>
+      <p>${open.length ? `Còn ${open.length} nhóm yêu cầu bạn chưa chắc là đạt: ${open.map(c => c.name).join(", ")}.` : "Bạn đánh giá repo đạt cả 3 nhóm yêu cầu."}</p>
       <div class="row">
-        <button class="btn btn-primary" data-act="decide" data-id="fix">Sửa bài trước khi nộp</button>
-        <button class="btn" data-act="decide" data-id="submit">Nộp bản hiện tại</button>
+        <button class="btn btn-primary" data-act="decide" data-id="fix">Sửa repo trước khi nộp</button>
+        <button class="btn" data-act="decide" data-id="submit">Nộp link hiện tại</button>
       </div>
     </section>
     <p><button class="btn" data-act="back">← Quay lại tự kiểm</button></p>`;
@@ -106,8 +106,8 @@ function renderDone(choice) {
     ${panelHead("Đã ghi nhận")}
     <section class="card">
       <p>${choice === "fix"
-        ? `Bạn chọn sửa bài trước khi nộp${open.length ? `, tập trung vào: ${open.join(", ")}` : ""}.`
-        : "Bạn chọn nộp bản hiện tại. Bài sẽ được TA chấm chính thức."}</p>
+        ? `Bạn chọn sửa repo trước khi nộp${open.length ? `, tập trung vào: ${open.join(", ")}` : ""}.`
+        : "Bạn chọn nộp link hiện tại. Repo sẽ được TA chấm chính thức."}</p>
     </section>
     <p><button class="btn" data-act="back">← Quay lại tự kiểm</button></p>`;
 }
@@ -124,14 +124,14 @@ box.addEventListener("click", e => {
   if (act === "ask") {
     Object.assign(state[id], { asked: true, shown: true });
     slot.innerHTML = aiPart(id);
-    markEvidence([AI_BY[id].evidence], AI_BY[id].evidence);
+    markEvidence(AI_BY[id].evidence, AI_BY[id].evidence[0]);
     slot.scrollIntoView({ block: "nearest" });
   } else if (act === "use") {
     const v = FROM_AI[AI_BY[id].verdict];
     state[id].mine = v;
     document.querySelector(`input[name="${id}"][value="${v}"]`).checked = true;
   } else if (act === "see") {
-    markEvidence([AI_BY[id].evidence], AI_BY[id].evidence);
+    markEvidence(AI_BY[id].evidence, AI_BY[id].evidence[0]);
   } else if (act === "dismiss") {
     state[id].shown = false;
     slot.innerHTML = askButton(id);
